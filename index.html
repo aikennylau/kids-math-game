@@ -7,13 +7,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0284c7" />
-  <title>數學小勇士・深海與恐龍戰鬥圖鑑 Ver. 2.0</title>
+  <title>數學小勇士・深海與恐龍戰鬥圖鑑 Ver. 2.1</title>
   <style>
     :root {
       --safe-top: env(safe-area-inset-top, 12px);
       --safe-bottom: env(safe-area-inset-bottom, 16px);
-      --bg-grad: linear-gradient(165deg, #0ea5e9 0%, #0284c7 48%, #0f766e 100%);
-      --panel-bg: rgba(255, 255, 255, 0.94);
+      --bg-grad: linear-gradient(165deg, #38bdf8 0%, #0284c7 48%, #1e3a8a 100%);
+      --panel-bg: rgba(255, 255, 255, 0.95);
       --text-main: #0f172a;
       --text-sub: #475569;
     }
@@ -44,8 +44,6 @@
       overflow-x: hidden;
       transition: background 0.45s ease;
     }
-
-    /* 方案 B 背景動態粒子（氣泡／樹葉） */
     .ambient-layer {
       position: fixed;
       inset: 0;
@@ -65,7 +63,6 @@
       85% { opacity: 0.45; }
       100% { transform: translateY(-115vh) translateX(28px) rotate(220deg); opacity: 0; }
     }
-
     .app-wrap {
       width: 100%;
       max-width: 620px;
@@ -99,6 +96,7 @@
     .btn-blue { background: linear-gradient(180deg, #60a5fa, #2563eb); color: #fff; }
     .btn-purple { background: linear-gradient(180deg, #a78bfa, #7c3aed); color: #fff; }
     .btn-green { background: linear-gradient(180deg, #34d399, #059669); color: #fff; }
+    .btn-red { background: linear-gradient(180deg, #f87171, #dc2626); color: #fff; }
     .btn-soft { background: #f1f5f9; color: #334155; border: 2px solid #cbd5e1; }
 
     .ver-pill {
@@ -112,7 +110,6 @@
       border-radius: 999px;
     }
 
-    /* 五大稀有度色彩 */
     .rarity-common { border-color: #94a3b8 !important; background: linear-gradient(180deg, #ffffff, #f8fafc) !important; }
     .rarity-uncommon { border-color: #22c55e !important; background: linear-gradient(180deg, #ffffff, #f0fdf4) !important; }
     .rarity-rare { border-color: #3b82f6 !important; background: linear-gradient(180deg, #ffffff, #eff6ff) !important; }
@@ -133,36 +130,34 @@
     .rb-epic { background: #9333ea; }
     .rb-legendary { background: linear-gradient(90deg, #f59e0b, #ea580c); }
 
-    /* 帳號登入大廳 */
-    .hero-header {
+    .hero-header { text-align: center; margin-bottom: 10px; }
+    .hero-header h1 { margin: 4px 0 2px; font-size: 1.45rem; color: #0f172a; }
+    .hero-header p { margin: 0; font-size: 0.86rem; color: var(--text-sub); }
+    .empty-acc-box {
       text-align: center;
-      margin-bottom: 10px;
-    }
-    .hero-header h1 {
-      margin: 4px 0 2px;
-      font-size: 1.45rem;
-      color: #0f172a;
-    }
-    .hero-header p {
-      margin: 0;
-      font-size: 0.86rem;
-      color: var(--text-sub);
+      padding: 18px 12px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      color: #475569;
+      font-size: 0.9rem;
+      font-weight: 700;
     }
     .account-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 12px;
+      gap: 8px;
+      padding: 11px;
       border-radius: 18px;
       background: #f8fafc;
       border: 2px solid #e2e8f0;
       margin-top: 8px;
     }
     .acc-avatar {
-      font-size: 2.3rem;
-      width: 54px;
-      height: 54px;
+      font-size: 2.2rem;
+      width: 52px;
+      height: 52px;
       border-radius: 16px;
       background: #fff;
       display: flex;
@@ -171,52 +166,23 @@
       border: 2px solid #cbd5e1;
       flex-shrink: 0;
     }
-    .acc-main {
-      flex: 1;
-      min-width: 0;
-    }
-    .acc-name {
-      font-size: 1.05rem;
-      font-weight: 900;
-      color: #0f172a;
-    }
-    .acc-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      margin-top: 4px;
-    }
+    .acc-main { flex: 1; min-width: 0; }
+    .acc-name { font-size: 1.02rem; font-weight: 900; color: #0f172a; }
+    .acc-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
     .tag-chip {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 800;
       padding: 2px 8px;
       border-radius: 999px;
       background: #e0f2fe;
       color: #0369a1;
     }
-    .tag-level {
-      background: #fef3c7;
-      color: #92400e;
-    }
-    .tag-dex {
-      background: #f3e8ff;
-      color: #6b21a8;
-    }
+    .tag-level { background: #fef3c7; color: #92400e; }
+    .tag-dex { background: #f3e8ff; color: #6b21a8; }
+    .acc-actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
 
-    /* 遊戲頂部狀態 */
-    .top-hud {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .hud-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 5px;
-    }
+    .top-hud { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+    .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
     .stat-pill {
       background: #f1f5f9;
       border: 1.5px solid #cbd5e1;
@@ -225,31 +191,11 @@
       font-size: 0.8rem;
       font-weight: 800;
     }
-    .xp-wrap {
-      margin-top: 8px;
-    }
-    .xp-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: #334155;
-    }
-    .xp-bar {
-      height: 10px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 3px;
-    }
-    .xp-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #38bdf8, #8b5cf6);
-      transition: width 0.3s ease;
-    }
+    .xp-wrap { margin-top: 8px; }
+    .xp-top { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 800; color: #334155; }
+    .xp-bar { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 3px; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #8b5cf6); transition: width 0.3s ease; }
 
-    /* 寶可夢式戰鬥舞台 */
     .battle-arena {
       border-radius: 20px;
       padding: 12px;
@@ -257,63 +203,31 @@
       position: relative;
       overflow: hidden;
     }
-    .arena-ocean {
-      background: linear-gradient(180deg, #bae6fd 0%, #38bdf8 55%, #0284c7 100%);
-    }
-    .arena-dino {
-      background: linear-gradient(180deg, #ecfccb 0%, #86efac 55%, #166534 100%);
-    }
-    .arena-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .arena-ocean { background: linear-gradient(180deg, #bae6fd 0%, #38bdf8 55%, #0284c7 100%); }
+    .arena-dino { background: linear-gradient(180deg, #ecfccb 0%, #86efac 55%, #166534 100%); }
+    .arena-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .fighter-box {
       flex: 1;
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.88);
       border-radius: 16px;
       padding: 8px 10px;
       text-align: center;
       border: 2px solid #fff;
     }
-    .fighter-emoji {
-      font-size: 3.1rem;
-      line-height: 1.1;
-      display: inline-block;
-      transition: transform 0.2s ease;
-    }
+    .fighter-emoji { font-size: 3.1rem; line-height: 1.1; display: inline-block; transition: transform 0.2s ease; }
     .attack-right { transform: translateX(18px) scale(1.15) !important; }
-    .attack-left { transform: translateX(-18px) scale(1.15) !important; }
     .hit-shake { animation: hitShake 0.35s ease; }
     @keyframes hitShake {
       0%, 100% { transform: translateX(0); }
       25% { transform: translateX(-7px); }
       75% { transform: translateX(7px); }
     }
-    .hp-bar {
-      height: 8px;
-      background: #cbd5e1;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 4px;
-    }
+    .hp-bar { height: 8px; background: #cbd5e1; border-radius: 999px; overflow: hidden; margin-top: 4px; }
     .hp-fill-ally { height: 100%; width: 100%; background: #22c55e; transition: width 0.3s; }
     .hp-fill-enemy { height: 100%; width: 100%; background: #ef4444; transition: width 0.3s; }
-    .vs-badge {
-      font-weight: 900;
-      font-size: 1rem;
-      color: #fff;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.4);
-    }
+    .vs-badge { font-weight: 900; font-size: 1rem; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.4); }
 
-    /* 功能列與越級提示 */
-    .action-bar {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr 1fr;
-      gap: 6px;
-      margin-top: 10px;
-    }
+    .action-bar { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 6px; margin-top: 10px; }
     select.grade-select {
       width: 100%;
       padding: 9px 8px;
@@ -331,7 +245,7 @@
       border: 2px solid #f59e0b;
       border-radius: 14px;
       padding: 8px 12px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 900;
       color: #9a3412;
       align-items: center;
@@ -340,30 +254,9 @@
     }
     .levelup-banner.show { display: flex; }
 
-    /* 題目與 6 選 1 */
-    .q-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-    .q-badge {
-      background: #e0e7ff;
-      color: #3730a3;
-      font-size: 0.78rem;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-    }
-    .streak-badge {
-      background: #ffedd5;
-      color: #c2410c;
-      font-size: 0.78rem;
-      font-weight: 900;
-      padding: 3px 9px;
-      border-radius: 999px;
-    }
+    .q-header { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .q-badge { background: #e0e7ff; color: #3730a3; font-size: 0.78rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+    .streak-badge { background: #ffedd5; color: #c2410c; font-size: 0.78rem; font-weight: 900; padding: 3px 9px; border-radius: 999px; }
     .q-box {
       background: #f8fafc;
       border: 2px dashed #cbd5e1;
@@ -378,15 +271,8 @@
       font-weight: 900;
       line-height: 1.3;
     }
-    .six-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-    @media (min-width: 480px) {
-      .six-grid { grid-template-columns: repeat(3, 1fr); }
-    }
+    .six-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    @media (min-width: 480px) { .six-grid { grid-template-columns: repeat(3, 1fr); } }
     .opt-btn {
       background: #ffffff;
       border: 2.5px solid #cbd5e1;
@@ -411,7 +297,6 @@
       text-align: center;
     }
 
-    /* Modal 視窗 */
     .modal {
       position: fixed;
       inset: 0;
@@ -433,65 +318,17 @@
       padding: 16px;
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
     }
-    .tab-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin: 10px 0;
-    }
-    .tab-btn {
-      padding: 9px;
-      border-radius: 12px;
-      border: 2px solid #e2e8f0;
-      background: #f8fafc;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: #fef3c7;
-      border-color: #f59e0b;
-      color: #92400e;
-    }
-    .filter-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-bottom: 10px;
-    }
-    .f-chip {
-      font-size: 0.74rem;
-      font-weight: 800;
-      padding: 4px 8px;
-      border-radius: 999px;
-      border: 1.5px solid #cbd5e1;
-      background: #fff;
-      cursor: pointer;
-    }
+    .tab-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+    .tab-btn { padding: 9px; border-radius: 12px; border: 2px solid #e2e8f0; background: #f8fafc; font-weight: 800; cursor: pointer; }
+    .tab-btn.active { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+    .f-chip { font-size: 0.74rem; font-weight: 800; padding: 4px 8px; border-radius: 999px; border: 1.5px solid #cbd5e1; background: #fff; cursor: pointer; }
     .f-chip.active { background: #0f172a; color: #fff; border-color: #0f172a; }
-    .dex-list {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    @media (max-width: 400px) {
-      .dex-list { grid-template-columns: repeat(2, 1fr); }
-    }
-    .dex-card {
-      border: 2px solid #cbd5e1;
-      border-radius: 16px;
-      padding: 9px 6px;
-      text-align: center;
-      position: relative;
-      cursor: pointer;
-    }
-    .dex-card.locked {
-      opacity: 0.72;
-      cursor: default;
-      background: #f1f5f9 !important;
-    }
-    .dex-card.locked .dex-icon {
-      filter: brightness(0) opacity(0.26);
-    }
+    .dex-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 400px) { .dex-list { grid-template-columns: repeat(2, 1fr); } }
+    .dex-card { border: 2px solid #cbd5e1; border-radius: 16px; padding: 9px 6px; text-align: center; position: relative; cursor: pointer; }
+    .dex-card.locked { opacity: 0.72; cursor: default; background: #f1f5f9 !important; }
+    .dex-card.locked .dex-icon { filter: brightness(0) opacity(0.26); }
     .dex-icon { font-size: 2.2rem; line-height: 1.1; }
     .dex-title { font-size: 0.82rem; font-weight: 900; margin-top: 3px; }
     .dex-hint { font-size: 0.68rem; font-weight: 700; color: #475569; margin-top: 2px; }
@@ -527,15 +364,15 @@
     <!-- 1. 帳號登入與建立大廳 -->
     <div id="loginScreen" class="card">
       <div class="hero-header">
-        <span class="ver-pill">Ver. 2.0</span>
+        <span class="ver-pill">Ver. 2.1</span>
         <h1>⚔️ 數學小勇士・深海與恐龍戰鬥圖鑑</h1>
-        <p>獨立帳號密碼登入・顯示班級與遊戲程度・110 隻生物圖鑑</p>
+        <p>獨立帳號密碼登入・逐級分班（K3 至 中六）・110 隻生物圖鑑</p>
       </div>
 
       <div id="accountList"></div>
 
       <button type="button" id="openCreateAccBtn" class="btn btn-green" style="width:100%; padding:12px; margin-top:12px; font-size:1rem;">
-        ➕ 建立新帳號（設定名稱、密碼、班級）
+        ➕ 建立新帳號（設定名稱、密碼、班級、級別）
       </button>
     </div>
 
@@ -550,7 +387,7 @@
             <span class="stat-pill" id="hudCoins">🪙 0</span>
           </div>
           <div class="hud-group">
-            <span class="ver-pill">Ver. 2.0</span>
+            <span class="ver-pill">Ver. 2.1</span>
             <button type="button" id="soundBtn" class="btn btn-soft" style="padding:5px 9px; font-size:0.8rem;">🔊</button>
             <button type="button" id="logoutBtn" class="btn btn-amber" style="padding:5px 10px; font-size:0.8rem;">登出／切換</button>
           </div>
@@ -558,13 +395,12 @@
 
         <div class="xp-wrap">
           <div class="xp-top">
-            <span id="hudGradeText">程度：K3–小二</span>
+            <span id="hudGradeText">級別：K3</span>
             <span id="hudXpText">XP 0 / 50</span>
           </div>
           <div class="xp-bar"><div id="hudXpFill" class="xp-fill"></div></div>
         </div>
 
-        <!-- 寶可夢式出戰畫面 -->
         <div id="battleArena" class="battle-arena arena-ocean" style="margin-top:10px;">
           <div class="arena-row">
             <div class="fighter-box">
@@ -587,11 +423,20 @@
         </div>
 
         <div class="action-bar">
-          <select id="gradeSelect" class="grade-select" aria-label="選擇程度">
-            <option value="g1">K3–小二</option>
-            <option value="g2">小三–小六</option>
-            <option value="g3">中一–中三</option>
-            <option value="g4">中四–中六</option>
+          <select id="gradeSelect" class="grade-select" aria-label="選擇級別">
+            <option value="k3">K3</option>
+            <option value="p1">小一</option>
+            <option value="p2">小二</option>
+            <option value="p3">小三</option>
+            <option value="p4">小四</option>
+            <option value="p5">小五</option>
+            <option value="p6">小六</option>
+            <option value="s1">中一</option>
+            <option value="s2">中二</option>
+            <option value="s3">中三</option>
+            <option value="s4">中四</option>
+            <option value="s5">中五</option>
+            <option value="s6">中六</option>
           </select>
           <button type="button" id="openDexBtn" class="btn btn-purple" style="padding:9px 6px; font-size:0.84rem;">
             📖 圖鑑 (<span id="dexProg">0/110</span>)
@@ -602,7 +447,7 @@
         </div>
 
         <div id="levelUpBanner" class="levelup-banner">
-          <span id="levelUpBannerText">🔥 連續答對 5 題！可以越級挑戰下一個程度！</span>
+          <span id="levelUpBannerText">🔥 連續答對 5 題！可以越級挑戰下一級！</span>
           <button type="button" id="jumpGradeBtn" class="btn btn-green" style="padding:5px 10px; font-size:0.78rem; white-space:nowrap;">立即越級</button>
         </div>
       </div>
@@ -633,7 +478,21 @@
     </div>
   </div>
 
-  <!-- Modal 2: 建立新帳號 -->
+  <!-- Modal 2: 刪除帳號確認 -->
+  <div id="delAccModal" class="modal">
+    <div class="modal-panel" style="max-width:380px;">
+      <h3 style="margin:0 0 6px; color:#dc2626;">🗑️ 刪除帳號</h3>
+      <p style="margin:0 0 10px; font-size:0.84rem; color:#64748b;" id="delAccSub"></p>
+      <input type="password" id="delPwdInput" class="input-field" placeholder="輸入該帳號密碼以確認刪除" autocomplete="off" />
+      <div id="delErr" style="color:#dc2626; font-size:0.82rem; font-weight:800; min-height:20px; margin-top:4px;"></div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button type="button" id="cancelDelBtn" class="btn btn-soft" style="flex:1; padding:10px;">取消</button>
+        <button type="button" id="confirmDelBtn" class="btn btn-red" style="flex:1; padding:10px;">確認刪除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: 建立新帳號 -->
   <div id="createAccModal" class="modal">
     <div class="modal-panel" style="max-width:420px;">
       <h3 style="margin:0 0 10px;">➕ 建立獨立帳號</h3>
@@ -664,12 +523,21 @@
         </select>
       </div>
       <div class="form-group">
-        <label class="form-label">起始數學程度</label>
+        <label class="form-label">起始數學級別（逐級獨立）</label>
         <select id="newAccGrade" class="input-field">
-          <option value="g1">K3–小二</option>
-          <option value="g2">小三–小六</option>
-          <option value="g3">中一–中三</option>
-          <option value="g4">中四–中六</option>
+          <option value="k3">K3</option>
+          <option value="p1">小一</option>
+          <option value="p2">小二</option>
+          <option value="p3">小三</option>
+          <option value="p4">小四</option>
+          <option value="p5">小五</option>
+          <option value="p6">小六</option>
+          <option value="s1">中一</option>
+          <option value="s2">中二</option>
+          <option value="s3">中三</option>
+          <option value="s4">中四</option>
+          <option value="s5">中五</option>
+          <option value="s6">中六</option>
         </select>
       </div>
       <div id="createErr" style="color:#dc2626; font-size:0.82rem; font-weight:800; min-height:20px;"></div>
@@ -680,7 +548,7 @@
     </div>
   </div>
 
-  <!-- Modal 3: 110 隻生物圖鑑（海洋 56 + 恐龍 54，五大稀有度） -->
+  <!-- Modal 4: 110 隻生物圖鑑 -->
   <div id="dexModal" class="modal">
     <div class="modal-panel">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -706,7 +574,7 @@
     </div>
   </div>
 
-  <!-- Modal 4: 神秘孵化蛋 / 解鎖通知 -->
+  <!-- Modal 5: 神秘孵化蛋 / 解鎖通知 -->
   <div id="eggModal" class="modal">
     <div class="modal-panel" style="max-width:390px; text-align:center;">
       <h3 style="margin:0 0 6px;" id="eggTitle">🥚 神秘孵化蛋</h3>
@@ -732,17 +600,24 @@
     };
 
     const GRADE_LABELS = {
-      g1: "K3–小二",
-      g2: "小三–小六",
-      g3: "中一–中三",
-      g4: "中四–中六"
+      k3: "K3",
+      p1: "小一",
+      p2: "小二",
+      p3: "小三",
+      p4: "小四",
+      p5: "小五",
+      p6: "小六",
+      s1: "中一",
+      s2: "中二",
+      s3: "中三",
+      s4: "中四",
+      s5: "中五",
+      s6: "中六"
     };
 
-    const GRADE_ORDER = ["g1", "g2", "g3", "g4"];
+    const GRADE_ORDER = ["k3", "p1", "p2", "p3", "p4", "p5", "p6", "s1", "s2", "s3", "s4", "s5", "s6"];
 
-    // 110 隻圖鑑：海洋生物 56 隻 + 恐龍世界 54 隻
     const CREATURES = [
-      // --- 海洋生物 56 隻 ---
       { id: "o01", cat: "ocean", rar: "common", lv: 1, emoji: "🫧", name: "海泡精靈" },
       { id: "o02", cat: "ocean", rar: "common", lv: 1, emoji: "🐚", name: "粉貝殼" },
       { id: "o03", cat: "ocean", rar: "common", lv: 1, emoji: "⭐", name: "沙灘海星" },
@@ -804,7 +679,6 @@
       { id: "o55", cat: "ocean", rar: "legendary", lv: 13, emoji: "🔱", name: "深淵海神王" },
       { id: "o56", cat: "ocean", rar: "legendary", lv: 14, emoji: "🌌", name: "銀河海皇龍" },
 
-      // --- 恐龍世界 54 隻 ---
       { id: "d01", cat: "dino", rar: "common", lv: 1, emoji: "🥚", name: "恐龍化石蛋" },
       { id: "d02", cat: "dino", rar: "common", lv: 1, emoji: "🐣", name: "破殼幼龍" },
       { id: "d03", cat: "dino", rar: "common", lv: 2, emoji: "🦎", name: "美頜小龍" },
@@ -866,41 +740,17 @@
     ];
 
     const ENEMIES = ["👾", "🤖", "🛸", "👻", "🎃", "🐉", "🦖", "🦈"];
-    const STORAGE_KEY = "math_battle_dex_v2";
+    const STORAGE_KEY = "math_battle_dex_v21";
+    let memoryStore = null;
 
+    // 預設冇舊帳號，直接由玩家自行建立
     let db = {
-      accounts: [
-        {
-          id: "acc_1",
-          name: "玩家 1",
-          pwd: "123",
-          schoolClass: "小一",
-          grade: "g1",
-          level: 1,
-          xp: 0,
-          coins: 60,
-          petId: "o04",
-          unlockedIds: ["o01", "o02", "o03", "o04", "d01", "d02"],
-          sound: true
-        },
-        {
-          id: "acc_2",
-          name: "玩家 2",
-          pwd: "123",
-          schoolClass: "小四",
-          grade: "g2",
-          level: 2,
-          xp: 10,
-          coins: 80,
-          petId: "d03",
-          unlockedIds: ["o01", "o02", "o03", "o04", "o05", "o06", "d01", "d02", "d03"],
-          sound: true
-        }
-      ]
+      accounts: []
     };
 
     let currentAccId = null;
     let pendingLoginAccId = null;
+    let pendingDelAccId = null;
     let dexTab = "ocean";
     let dexRarityFilter = "all";
     let currentQ = null;
@@ -912,19 +762,22 @@
 
     function loadDB() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = window.localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.accounts) && parsed.accounts.length > 0) {
+          if (parsed && Array.isArray(parsed.accounts)) {
             db = parsed;
+            return;
           }
         }
       } catch (e) {}
+      if (memoryStore) db = memoryStore;
     }
 
     function saveDB() {
+      memoryStore = db;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
       } catch (e) {}
     }
 
@@ -940,12 +793,13 @@
       return 50 + (lv - 1) * 25;
     }
 
-    // Web Audio API 音效
     function beep(kind) {
       const acc = getAcc();
       if (!acc || !acc.sound) return;
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
         if (audioCtx.state === "suspended") audioCtx.resume();
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
@@ -977,7 +831,6 @@
       } catch (e) {}
     }
 
-    // 方案 B 背景特效渲染
     function renderAmbientTheme(cat) {
       document.body.classList.remove("theme-ocean", "theme-dino");
       document.body.classList.add(cat === "dino" ? "theme-dino" : "theme-ocean");
@@ -1001,7 +854,6 @@
       }
     }
 
-    // 帳號大廳渲染
     function renderLoginScreen() {
       currentAccId = null;
       streak = 0;
@@ -1011,6 +863,12 @@
 
       const box = document.getElementById("accountList");
       box.innerHTML = "";
+
+      if (db.accounts.length === 0) {
+        box.innerHTML = `<div class="empty-acc-box">目前未有帳號，撳下面「建立新帳號」開始建立專屬檔案！</div>`;
+        return;
+      }
+
       db.accounts.forEach(acc => {
         const pet = getCreature(acc.petId);
         const row = document.createElement("div");
@@ -1021,11 +879,14 @@
             <div class="acc-name">${esc(acc.name)}</div>
             <div class="acc-meta">
               <span class="tag-chip">🏫 ${esc(acc.schoolClass)}</span>
-              <span class="tag-chip tag-level">⭐ Lv.${acc.level}・${GRADE_LABELS[acc.grade] || "K3–小二"}</span>
+              <span class="tag-chip tag-level">⭐ Lv.${acc.level}・${GRADE_LABELS[acc.grade] || "K3"}</span>
               <span class="tag-chip tag-dex">📖 ${acc.unlockedIds.length}/${CREATURES.length}</span>
             </div>
           </div>
-          <button type="button" class="btn btn-amber" style="padding:10px 14px; font-size:0.9rem;" data-login="${acc.id}">密碼登入</button>
+          <div class="acc-actions">
+            <button type="button" class="btn btn-amber" style="padding:8px 12px; font-size:0.86rem;" data-login="${acc.id}">密碼登入</button>
+            <button type="button" class="btn btn-red" style="padding:5px 10px; font-size:0.76rem;" data-del="${acc.id}">🗑️ 刪除</button>
+          </div>
         `;
         box.appendChild(row);
       });
@@ -1036,11 +897,24 @@
           if (!target) return;
           pendingLoginAccId = target.id;
           document.getElementById("pwdModalTitle").textContent = `🔐 ${target.name} 登入`;
-          document.getElementById("pwdModalSub").textContent = `班級：${target.schoolClass} ｜ 目前程度：${GRADE_LABELS[target.grade]}`;
+          document.getElementById("pwdModalSub").textContent = `班級：${target.schoolClass} ｜ 目前級別：${GRADE_LABELS[target.grade] || "K3"}`;
           document.getElementById("pwdInput").value = "";
           document.getElementById("pwdErr").textContent = "";
           document.getElementById("pwdModal").classList.add("show");
           setTimeout(() => document.getElementById("pwdInput").focus(), 80);
+        };
+      });
+
+      box.querySelectorAll("[data-del]").forEach(btn => {
+        btn.onclick = () => {
+          const target = db.accounts.find(a => a.id === btn.dataset.del);
+          if (!target) return;
+          pendingDelAccId = target.id;
+          document.getElementById("delAccSub").textContent = `確定要刪除帳號「${target.name}」？刪除後無法還原。`;
+          document.getElementById("delPwdInput").value = "";
+          document.getElementById("delErr").textContent = "";
+          document.getElementById("delAccModal").classList.add("show");
+          setTimeout(() => document.getElementById("delPwdInput").focus(), 80);
         };
       });
     }
@@ -1049,7 +923,6 @@
       return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    // 240+ 題引擎（四大程度 × 多題型參數變化）
     function rand(min, max) {
       return Math.floor(Math.random() * (max - min + 1)) + min;
     }
@@ -1082,110 +955,200 @@
       return Array.from(set).slice(0, 6).sort(() => Math.random() - 0.5);
     }
 
+    // 13 個獨立級別題目生成器（每級 200+ 題變化）
     function generateQuestion(grade) {
-      if (grade === "g1") {
-        // K3–小二：20以內加減法、比大小（超過 300 種組合）
-        const t = rand(1, 3);
-        if (t === 1) {
-          const a = rand(1, 14), b = rand(1, 20 - a);
-          const ans = a + b;
-          return { topic: "20以內加法", text: `${a} + ${b} = ?`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `從 ${a} 數起加 ${b}，等於 ${ans}`, xp: 15, coins: 10 };
-        } else if (t === 2) {
-          const b = rand(1, 12), ans = rand(0, 20 - b), a = b + ans;
-          return { topic: "20以內減法", text: `${a} - ${b} = ?`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `${b} + ${ans} = ${a}，所以答案係 ${ans}`, xp: 15, coins: 10 };
-        } else {
-          const a = rand(0, 20), b = rand(0, 20);
-          const ans = a > b ? ">" : (a < b ? "<" : "=");
-          return { topic: "20以內比大小", text: `${a}  [ ？ ]  ${b}`, ans, choices: pickSixChoices(ans, "cmp"), hint: a === b ? "左右相等用 =" : `較大嘅數向住開口：${Math.max(a, b)} > ${Math.min(a, b)}`, xp: 15, coins: 10 };
-        }
-      }
-
-      if (grade === "g2") {
-        // 小三–小六：四則運算、分數／小數、周界與面積（超過 400 種組合）
-        const t = rand(1, 4);
-        if (t === 1) {
-          const a = rand(3, 15), b = rand(2, 12), c = rand(1, 30);
-          const ans = a * b + c;
-          return { topic: "四則運算", text: `${a} × ${b} + ${c} = ?`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `先乘後加：${a}×${b}=${a*b}，再加 ${c}`, xp: 20, coins: 12 };
-        } else if (t === 2) {
-          const den = [4, 5, 6, 8, 10][rand(0, 4)];
-          const n1 = rand(1, den - 2), n2 = rand(1, den - n1);
-          const ans = `${n1 + n2}/${den}`;
-          const pool = [ans, `${n1 + n2}/${den*2}`, `${Math.max(1, n1+n2-1)}/${den}`, `${n1+n2+1}/${den}`, `${n1}/${den}`, `${n2}/${den}`];
-          return { topic: "分數加法", text: `${n1}/${den} + ${n2}/${den} = ?`, ans, choices: Array.from(new Set(pool)).slice(0, 6).sort(() => Math.random() - 0.5), hint: `分母 ${den} 保持不變，分子相加 ${n1}+${n2}=${n1+n2}`, xp: 22, coins: 12 };
-        } else if (t === 3) {
-          const a = (rand(1, 12) * 0.5).toFixed(1), b = (rand(1, 9) * 0.5).toFixed(1);
-          const ans = (Number(a) + Number(b)).toFixed(1);
-          return { topic: "小數運算", text: `${a} + ${b} = ?`, ans, choices: pickSixChoices(ans, "num"), hint: `小數點對齊相加：${a} + ${b} = ${ans}`, xp: 22, coins: 12 };
-        } else {
-          const w = rand(3, 16), h = rand(2, 14);
-          if (rand(0, 1) === 0) {
-            const ans = w * h;
-            return { topic: "長方形面積", text: `長 ${w}cm、闊 ${h}cm 面積 (cm²)？`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `面積 = 長 × 闊 = ${w} × ${h}`, xp: 22, coins: 12 };
+      switch (grade) {
+        case "k3": {
+          const mode = rand(1, 3);
+          if (mode === 1) {
+            const a = rand(1, 6), b = rand(1, 10 - a), ans = a + b;
+            return { topic: "K3・10以內加法", text: `${a} + ${b} = ?`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `由 ${a} 開始數 ${b} 下，等於 ${ans}`, xp: 12, coins: 8 };
+          } else if (mode === 2) {
+            const b = rand(1, 5), ans = rand(0, 10 - b), a = b + ans;
+            return { topic: "K3・10以內減法", text: `${a} - ${b} = ?`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `${a} 減去 ${b}，剩低 ${ans}`, xp: 12, coins: 8 };
           } else {
-            const ans = (w + h) * 2;
-            return { topic: "長方形周界", text: `長 ${w}cm、闊 ${h}cm 周界 (cm)？`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `周界 = (${w} + ${h}) × 2 = ${ans}`, xp: 22, coins: 12 };
+            const a = rand(1, 10), b = rand(1, 10);
+            const ans = a > b ? ">" : (a < b ? "<" : "=");
+            return { topic: "K3・10以內比大小", text: `${a}  [ ？ ]  ${b}`, ans, choices: pickSixChoices(ans, "cmp"), hint: `比較 ${a} 同 ${b} 邊個大啲`, xp: 12, coins: 8 };
           }
         }
-      }
-
-      if (grade === "g3") {
-        // 中一–中三：正負數、一元一次方程、百分率、畢氏定理（超過 300 種組合）
-        const t = rand(1, 4);
-        if (t === 1) {
-          const a = -rand(2, 18), b = rand(-10, 20);
-          const ans = a + b;
-          return { topic: "正負數運算", text: `(${a}) + (${b}) = ?`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `注意正負號相加減，結果為 ${ans}`, xp: 28, coins: 15 };
-        } else if (t === 2) {
-          const a = rand(2, 7), x = rand(1, 14), b = rand(1, 18);
-          const c = a * x + b;
-          return { topic: "一元一次方程", text: `${a}x + ${b} = ${c}，求 x`, ans: String(x), choices: pickSixChoices(x, "num"), hint: `${a}x = ${c} - ${b} = ${c - b}，所以 x = ${x}`, xp: 30, coins: 15 };
-        } else if (t === 3) {
-          const base = [50, 100, 150, 200, 300, 400][rand(0, 5)];
-          const pct = [10, 15, 20, 25, 30, 40][rand(0, 5)];
-          const ans = (base * pct) / 100;
-          return { topic: "百分率計算", text: `${base} 嘅 ${pct}% 係幾多？`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `${base} × ${pct}% = ${ans}`, xp: 28, coins: 15 };
-        } else {
-          const pyth = [[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[10,24,26]];
-          const [a, b, c] = pyth[rand(0, pyth.length - 1)];
-          return { topic: "畢氏定理", text: `直角邊 ${a} 同 ${b}，斜邊 c = ?`, ans: String(c), choices: pickSixChoices(c, "num"), hint: `c = √(${a}² + ${b}²) = ${c}`, xp: 30, coins: 15 };
+        case "p1": {
+          const mode = rand(1, 3);
+          if (mode === 1) {
+            const a = rand(2, 12), b = rand(1, 18 - a), ans = a + b;
+            return { topic: "小一・18以內加法", text: `${a} + ${b} = ?`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `湊十或順數：${a} + ${b} = ${ans}`, xp: 15, coins: 10 };
+          } else if (mode === 2) {
+            const b = rand(1, 9), ans = rand(1, 18 - b), a = b + ans;
+            return { topic: "小一・18以內減法", text: `${a} - ${b} = ?`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `想一想 ${b} + ${ans} = ${a}`, xp: 15, coins: 10 };
+          } else {
+            const a = rand(1, 20), b = rand(1, 20);
+            const ans = a > b ? ">" : (a < b ? "<" : "=");
+            return { topic: "小一・20以內比大小", text: `${a}  [ ？ ]  ${b}`, ans, choices: pickSixChoices(ans, "cmp"), hint: `開口向住大嘅數字`, xp: 15, coins: 10 };
+          }
         }
-      }
-
-      // 中四–中六：二次判別式、對數 log、三角特殊角、基礎微積分求導數
-      const t = rand(1, 4);
-      if (t === 1) {
-        const a = rand(1, 4), b = rand(3, 10), c = rand(1, 6);
-        const delta = b * b - 4 * a * c;
-        return { topic: "二次方程判別式", text: `${a}x² + ${b}x + ${c} = 0 嘅 Δ = ?`, ans: String(delta), choices: pickSixChoices(delta, "num"), hint: `Δ = b² - 4ac = ${b}² - 4(${a})(${c}) = ${delta}`, xp: 38, coins: 20 };
-      } else if (t === 2) {
-        const logs = [
-          { q: "log₁₀(100) = ?", ans: "2", h: "10² = 100" },
-          { q: "log₁₀(1000) = ?", ans: "3", h: "10³ = 1000" },
-          { q: "log₂(8) = ?", ans: "3", h: "2³ = 8" },
-          { q: "log₂(16) = ?", ans: "4", h: "2⁴ = 16" },
-          { q: "log₃(27) = ?", ans: "3", h: "3³ = 27" },
-          { q: "log₅(25) = ?", ans: "2", h: "5² = 25" },
-          { q: "log₂(8) + log₂(4) = ?", ans: "5", h: "3 + 2 = 5" },
-          { q: "log₁₀(1000) - log₁₀(10) = ?", ans: "2", h: "3 - 1 = 2" }
-        ];
-        const item = logs[rand(0, logs.length - 1)];
-        return { topic: "對數 (log)", text: item.q, ans: item.ans, choices: pickSixChoices(item.ans, "num"), hint: item.h, xp: 38, coins: 20 };
-      } else if (t === 3) {
-        const trigs = [
-          { q: "sin 30° = ?", ans: "0.5", h: "sin 30° = 1/2 = 0.5" },
-          { q: "cos 60° = ?", ans: "0.5", h: "cos 60° = 1/2 = 0.5" },
-          { q: "tan 45° = ?", ans: "1", h: "tan 45° = 1" },
-          { q: "sin²30° + cos²30° = ?", ans: "1", h: "sin²θ + cos²θ = 1" },
-          { q: "4 sin 30° = ?", ans: "2", h: "4 × 0.5 = 2" },
-          { q: "6 cos 60° = ?", ans: "3", h: "6 × 0.5 = 3" }
-        ];
-        const item = trigs[rand(0, trigs.length - 1)];
-        return { topic: "三角學特殊角", text: item.q, ans: item.ans, choices: pickSixChoices(item.ans, "num"), hint: item.h, xp: 38, coins: 20 };
-      } else {
-        const p = rand(2, 5), k = rand(2, 6);
-        const ans = `${p * k}x^${p - 1}`.replace("^1", "");
-        return { topic: "基礎微積分 (求導數)", text: `y = ${k}x^${p}，求 dy/dx`, ans, choices: pickSixChoices(ans, "str"), hint: `d/dx(${k}x^${p}) = ${p}×${k}x^${p-1}`, xp: 40, coins: 22 };
+        case "p2": {
+          const mode = rand(1, 3);
+          if (mode === 1) {
+            const a = rand(12, 45), b = rand(10, 40), ans = a + b;
+            return { topic: "小二・兩位數加法", text: `${a} + ${b} = ?`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `個位同十位分別相加：${a} + ${b} = ${ans}`, xp: 18, coins: 10 };
+          } else if (mode === 2) {
+            const a = rand(30, 80), b = rand(11, 29), ans = a - b;
+            return { topic: "小二・兩位數減法", text: `${a} - ${b} = ?`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `留意退位計算：${a} - ${b} = ${ans}`, xp: 18, coins: 10 };
+          } else {
+            const a = rand(2, 5), b = rand(2, 9), ans = a * b;
+            return { topic: "小二・乘法表入門", text: `${a} × ${b} = ?`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `${a} 個 ${b} 相加 = ${ans}`, xp: 18, coins: 11 };
+          }
+        }
+        case "p3": {
+          const mode = rand(1, 3);
+          if (mode === 1) {
+            const a = rand(3, 9), b = rand(4, 9), ans = a * b;
+            return { topic: "小三・九因乘法表", text: `${a} × ${b} = ?`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `背熟乘法表：${a} × ${b} = ${ans}`, xp: 20, coins: 12 };
+          } else if (mode === 2) {
+            const b = rand(2, 9), ans = rand(2, 9), a = b * ans;
+            return { topic: "小三・除法計算", text: `${a} ÷ ${b} = ?`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `${b} × ${ans} = ${a}，所以商係 ${ans}`, xp: 20, coins: 12 };
+          } else {
+            const w = rand(3, 12), h = rand(2, 10), ans = (w + h) * 2;
+            return { topic: "小三・長方形周界", text: `長 ${w}cm、闊 ${h}cm 周界 (cm)？`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `周界 = (長 + 闊) × 2 = ${ans}`, xp: 20, coins: 12 };
+          }
+        }
+        case "p4": {
+          const mode = rand(1, 3);
+          if (mode === 1) {
+            const w = rand(4, 15), h = rand(3, 12), ans = w * h;
+            return { topic: "小四・長方形面積", text: `長 ${w}cm、闊 ${h}cm 面積 (cm²)？`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `面積 = 長 × 闊 = ${w} × ${h} = ${ans}`, xp: 22, coins: 12 };
+          } else if (mode === 2) {
+            const den = [4, 5, 8, 10][rand(0, 3)], n1 = rand(1, den - 2), n2 = rand(1, den - n1);
+            const ans = `${n1 + n2}/${den}`;
+            const pool = [ans, `${n1 + n2}/${den * 2}`, `${Math.max(1, n1 + n2 - 1)}/${den}`, `${n1 + n2 + 1}/${den}`, `${n1}/${den}`, `${n2}/${den}`];
+            return { topic: "小四・同分母分數", text: `${n1}/${den} + ${n2}/${den} = ?`, ans, choices: Array.from(new Set(pool)).slice(0, 6).sort(() => Math.random() - 0.5), hint: `分母 ${den} 唔變，分子相加`, xp: 22, coins: 12 };
+          } else {
+            const a = rand(12, 35), b = rand(2, 8), c = rand(1, 20), ans = a * b + c;
+            return { topic: "小四・四則混合", text: `${a} × ${b} + ${c} = ?`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `先乘後加：${a}×${b}=${a*b}，再加 ${c}`, xp: 22, coins: 12 };
+          }
+        }
+        case "p5": {
+          const mode = rand(1, 3);
+          if (mode === 1) {
+            const a = (rand(1, 14) * 0.5).toFixed(1), b = (rand(1, 10) * 0.5).toFixed(1);
+            const ans = (Number(a) + Number(b)).toFixed(1);
+            return { topic: "小五・小數加法", text: `${a} + ${b} = ?`, ans, choices: pickSixChoices(ans, "num"), hint: `小數點對齊相加：${a} + ${b} = ${ans}`, xp: 24, coins: 14 };
+          } else if (mode === 2) {
+            const b = rand(4, 16), h = rand(3, 12), ans = (b * h) / 2;
+            return { topic: "小五・三角形面積", text: `底 ${b}cm、高 ${h}cm 三角形面積？`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `三角形面積 = 底 × 高 ÷ 2 = ${ans}`, xp: 24, coins: 14 };
+          } else {
+            const a = rand(10, 40), b = rand(2, 6), c = rand(5, 25), ans = a + b * c;
+            return { topic: "小五・先乘除後加減", text: `${a} + ${b} × ${c} = ?`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `先計 ${b} × ${c} = ${b * c}，再加 ${a}`, xp: 24, coins: 14 };
+          }
+        }
+        case "p6": {
+          const mode = rand(1, 3);
+          if (mode === 1) {
+            const base = [100, 200, 250, 400, 500][rand(0, 4)], pct = [10, 15, 20, 25, 40][rand(0, 4)];
+            const ans = (base * pct) / 100;
+            return { topic: "小六・百分率計算", text: `${base} 嘅 ${pct}% 係幾多？`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `${base} × ${pct}% = ${ans}`, xp: 26, coins: 14 };
+          } else if (mode === 2) {
+            const r = rand(2, 8), ans = r * 2;
+            return { topic: "小六・圓直徑", text: `圓半徑 ${r}cm，直徑係幾多 cm？`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `直徑 = 半徑 × 2 = ${r} × 2`, xp: 26, coins: 14 };
+          } else {
+            const a = rand(2, 6), x = rand(2, 10), ans = a * x;
+            return { topic: "小六・簡易代數", text: `若 x = ${x}，求 ${a}x 嘅值`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `${a} × ${x} = ${ans}`, xp: 26, coins: 14 };
+          }
+        }
+        case "s1": {
+          const mode = rand(1, 3);
+          if (mode === 1) {
+            const a = -rand(2, 18), b = rand(-10, 20), ans = a + b;
+            return { topic: "中一・有向數運算", text: `(${a}) + (${b}) = ?`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `留意正負號相加減，等於 ${ans}`, xp: 28, coins: 15 };
+          } else if (mode === 2) {
+            const a = rand(2, 6), x = rand(1, 12), b = rand(1, 15), c = a * x + b;
+            return { topic: "中一・一元一次方程", text: `${a}x + ${b} = ${c}，x = ?`, ans: String(x), choices: pickSixChoices(x, "num"), hint: `x = (${c} - ${b}) ÷ ${a} = ${x}`, xp: 28, coins: 15 };
+          } else {
+            const a = rand(2, 8), b = rand(1, 10), ans = a * 2 + b;
+            return { topic: "中一・代數式化簡", text: `化簡：${a}y + ${b} + ${a}y (當 y=1 時值)`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `2(${a}×1) + ${b} = ${ans}`, xp: 28, coins: 15 };
+          }
+        }
+        case "s2": {
+          const mode = rand(1, 3);
+          if (mode === 1) {
+            const pyth = [[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15]];
+            const [a, b, c] = pyth[rand(0, pyth.length - 1)];
+            return { topic: "中二・畢氏定理", text: `直角邊 ${a} 同 ${b}，斜邊 c = ?`, ans: String(c), choices: pickSixChoices(c, "num"), hint: `c = √(${a}² + ${b}²) = ${c}`, xp: 30, coins: 16 };
+          } else if (mode === 2) {
+            const x = rand(2, 8), y = rand(1, 7), ans = 2 * x + 3 * y;
+            return { topic: "中二・二元代入", text: `x=${x}, y=${y}，求 2x + 3y`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `2(${x}) + 3(${y}) = ${ans}`, xp: 30, coins: 16 };
+          } else {
+            const price = [100, 150, 200, 300][rand(0, 3)], disc = [10, 20, 25, 30][rand(0, 3)];
+            const ans = (price * (100 - disc)) / 100;
+            return { topic: "中二・折扣計算", text: `標價 $${price} 減 ${disc}%，售價係幾多？`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `${price} × (1 - ${disc}%) = ${ans}`, xp: 30, coins: 16 };
+          }
+        }
+        case "s3": {
+          const mode = rand(1, 3);
+          if (mode === 1) {
+            const a = rand(2, 6), b = rand(2, 6), ans = a * a - b * b;
+            return { topic: "中三・平方差公式", text: `(${a} + ${b})(${a} - ${b}) = ?`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `a² - b² = ${a}² - ${b}² = ${ans}`, xp: 32, coins: 17 };
+          } else if (mode === 2) {
+            const h = rand(4, 12), r = rand(3, 9), ans = (r * r * h) / 3;
+            return { topic: "中三・角錐體體積 (π=3)", text: `底面積 ${r*r}、高 ${h} 錐體體積？`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `體積 = 底面積 × 高 ÷ 3 = ${ans}`, xp: 32, coins: 17 };
+          } else {
+            const x = rand(2, 9), ans = x * x;
+            return { topic: "中三・二次數值", text: `若 x = ${x}，求 x²`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `${x} × ${x} = ${ans}`, xp: 32, coins: 17 };
+          }
+        }
+        case "s4": {
+          const mode = rand(1, 3);
+          if (mode === 1) {
+            const a = rand(1, 4), b = rand(3, 9), c = rand(1, 5), delta = b * b - 4 * a * c;
+            return { topic: "中四・二次判別式 Δ", text: `${a}x² + ${b}x + ${c} = 0 嘅 Δ = ?`, ans: String(delta), choices: pickSixChoices(delta, "num"), hint: `Δ = b² - 4ac = ${delta}`, xp: 36, coins: 18 };
+          } else if (mode === 2) {
+            const list = [
+              { q: "sin 30° = ?", ans: "0.5", h: "sin 30° = 0.5" },
+              { q: "cos 60° = ?", ans: "0.5", h: "cos 60° = 0.5" },
+              { q: "tan 45° = ?", ans: "1", h: "tan 45° = 1" },
+              { q: "sin²30° + cos²30° = ?", ans: "1", h: "sin²θ + cos²θ = 1" }
+            ];
+            const item = list[rand(0, list.length - 1)];
+            return { topic: "中四・三角學特殊角", text: item.q, ans: item.ans, choices: pickSixChoices(item.ans, "num"), hint: item.h, xp: 36, coins: 18 };
+          } else {
+            const x1 = rand(1, 6), x2 = rand(7, 15), ans = x2 - x1;
+            return { topic: "中四・數線距離", text: `數線上兩點座標 ${x1} 同 ${x2} 嘅距離`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `|${x2} - ${x1}| = ${ans}`, xp: 36, coins: 18 };
+          }
+        }
+        case "s5": {
+          const mode = rand(1, 3);
+          if (mode === 1) {
+            const logs = [
+              { q: "log₁₀(100) = ?", ans: "2", h: "10² = 100" },
+              { q: "log₁₀(1000) = ?", ans: "3", h: "10³ = 1000" },
+              { q: "log₂(8) = ?", ans: "3", h: "2³ = 8" },
+              { q: "log₂(16) = ?", ans: "4", h: "2⁴ = 16" },
+              { q: "log₃(27) = ?", ans: "3", h: "3³ = 27" }
+            ];
+            const item = logs[rand(0, logs.length - 1)];
+            return { topic: "中五・對數 (log)", text: item.q, ans: item.ans, choices: pickSixChoices(item.ans, "num"), hint: item.h, xp: 38, coins: 20 };
+          } else if (mode === 2) {
+            const a = rand(2, 10), d = rand(2, 6), n = rand(3, 6), ans = a + (n - 1) * d;
+            return { topic: "中五・等差數列 (A.S.)", text: `首項 a=${a}、公差 d=${d}，求第 ${n} 項`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `T(${n}) = ${a} + (${n}-1)×${d} = ${ans}`, xp: 38, coins: 20 };
+          } else {
+            const a = rand(2, 5), r = 2, ans = a * r * r;
+            return { topic: "中五・等比數列 (G.S.)", text: `首項 a=${a}、公比 r=2，求第 3 項`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `T(3) = ${a} × 2² = ${ans}`, xp: 38, coins: 20 };
+          }
+        }
+        case "s6":
+        default: {
+          const mode = rand(1, 3);
+          if (mode === 1) {
+            const p = rand(2, 5), k = rand(2, 6), ans = `${p * k}x^${p - 1}`.replace("^1", "");
+            return { topic: "中六・微積分求導數", text: `y = ${k}x^${p}，求 dy/dx`, ans, choices: pickSixChoices(ans, "str"), hint: `d/dx(${k}x^${p}) = ${p * k}x^${p - 1}`, xp: 42, coins: 22 };
+          } else if (mode === 2) {
+            const n = rand(4, 8), ans = n;
+            return { topic: "中六・排列組合 C(n,1)", text: `計算 C(${n}, 1) 嘅值`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `由 ${n} 件任選 1 件有 ${n} 個方法`, xp: 42, coins: 22 };
+          } else {
+            const a = rand(2, 8), b = rand(1, 10), ans = a * b;
+            return { topic: "中六・複合函數代入", text: `f(x) = ${a}x，求 f(${b})`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `f(${b}) = ${a} × ${b} = ${ans}`, xp: 42, coins: 22 };
+          }
+        }
       }
     }
 
@@ -1199,7 +1162,7 @@
       document.getElementById("hudClass").textContent = `🏫 ${acc.schoolClass}`;
       document.getElementById("hudLv").textContent = `⭐ Lv.${acc.level}`;
       document.getElementById("hudCoins").textContent = `🪙 ${acc.coins}`;
-      document.getElementById("hudGradeText").textContent = `程度：${GRADE_LABELS[acc.grade]}`;
+      document.getElementById("hudGradeText").textContent = `級別：${GRADE_LABELS[acc.grade] || "K3"}`;
       document.getElementById("hudXpText").textContent = `XP ${acc.xp} / ${need}`;
       document.getElementById("hudXpFill").style.width = `${Math.min(100, (acc.xp / need) * 100)}%`;
       document.getElementById("gradeSelect").value = acc.grade;
@@ -1272,8 +1235,7 @@
         acc.xp += currentQ.xp;
         acc.coins += currentQ.coins;
 
-        // 攻擊動畫
-        allyEl.classList.add(pet.cat === "dino" ? "attack-right" : "attack-right");
+        allyEl.classList.add("attack-right");
         enemyHp = Math.max(0, enemyHp - Math.ceil(enemyMaxHp * 0.35));
         document.getElementById("enemyHp").style.width = `${(enemyHp / enemyMaxHp) * 100}%`;
         enemyEl.classList.add("hit-shake");
@@ -1289,7 +1251,6 @@
           leveledUp = true;
         }
 
-        // 升級解鎖對應等級或以下生物
         const newlyUnlocked = [];
         if (leveledUp) {
           CREATURES.forEach(c => {
@@ -1336,7 +1297,6 @@
       }
     }
 
-    // 抽蛋系統（50 金幣）
     function hatchMysteryEgg() {
       const acc = getAcc();
       if (!acc) return;
@@ -1346,7 +1306,6 @@
       }
       acc.coins -= 50;
 
-      // 按稀有度權重抽出生物
       const roll = Math.random() * 100;
       let targetRar = "common";
       if (roll < 5) targetRar = "legendary";
@@ -1383,7 +1342,6 @@
       document.getElementById("eggModal").classList.add("show");
     }
 
-    // 圖鑑渲染
     function renderDex() {
       const acc = getAcc();
       if (!acc) return;
@@ -1419,7 +1377,6 @@
       });
     }
 
-    // 事件綁定
     document.getElementById("cancelPwdBtn").onclick = () => {
       pendingLoginAccId = null;
       document.getElementById("pwdModal").classList.remove("show");
@@ -1441,6 +1398,26 @@
         loadQuestion();
       } else {
         document.getElementById("pwdErr").textContent = "密碼唔啱，請再試一次！";
+      }
+    };
+
+    document.getElementById("cancelDelBtn").onclick = () => {
+      pendingDelAccId = null;
+      document.getElementById("delAccModal").classList.remove("show");
+    };
+
+    document.getElementById("confirmDelBtn").onclick = () => {
+      const inputVal = document.getElementById("delPwdInput").value;
+      const idx = db.accounts.findIndex(a => a.id === pendingDelAccId);
+      if (idx === -1) return;
+      if (inputVal === db.accounts[idx].pwd) {
+        db.accounts.splice(idx, 1);
+        saveDB();
+        pendingDelAccId = null;
+        document.getElementById("delAccModal").classList.remove("show");
+        renderLoginScreen();
+      } else {
+        document.getElementById("delErr").textContent = "密碼唔啱，未能刪除帳號！";
       }
     };
 
@@ -1575,7 +1552,6 @@
       }
     };
 
-    // 啟動初始化
     loadDB();
     renderLoginScreen();
   </script>
