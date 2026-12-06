@@ -6,18 +6,22 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#ffedd5" />
-  <title>數學小勇士・雙人進化圖鑑 Ver. 1.0</title>
+  <meta name="theme-color" content="#0284c7" />
+  <title>數學小勇士・深海與恐龍戰鬥圖鑑 Ver. 2.0</title>
   <style>
     :root {
       --safe-top: env(safe-area-inset-top, 12px);
       --safe-bottom: env(safe-area-inset-bottom, 16px);
-      --primary: #f59e0b;
-      --primary-dark: #d97706;
-      --blue: #3b82f6;
-      --green: #10b981;
-      --red: #ef4444;
-      --bg: linear-gradient(160deg, #e0f2fe 0%, #fef3c7 52%, #fce7f3 100%);
+      --bg-grad: linear-gradient(165deg, #0ea5e9 0%, #0284c7 48%, #0f766e 100%);
+      --panel-bg: rgba(255, 255, 255, 0.94);
+      --text-main: #0f172a;
+      --text-sub: #475569;
+    }
+    body.theme-ocean {
+      --bg-grad: linear-gradient(165deg, #38bdf8 0%, #0284c7 48%, #1e3a8a 100%);
+    }
+    body.theme-dino {
+      --bg-grad: linear-gradient(165deg, #84cc16 0%, #15803d 52%, #7c2d12 100%);
     }
     * {
       box-sizing: border-box;
@@ -31,340 +35,416 @@
       min-height: 100vh;
       min-height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-      background: var(--bg);
-      color: #1e293b;
-      padding: calc(10px + var(--safe-top)) 14px calc(16px + var(--safe-bottom)) 14px;
+      background: var(--bg-grad);
+      color: var(--text-main);
+      padding: calc(10px + var(--safe-top)) 12px calc(18px + var(--safe-bottom)) 12px;
       display: flex;
       justify-content: center;
+      position: relative;
+      overflow-x: hidden;
+      transition: background 0.45s ease;
     }
-    .container {
+
+    /* 方案 B 背景動態粒子（氣泡／樹葉） */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .particle {
+      position: absolute;
+      bottom: -40px;
+      animation: riseFloat linear infinite;
+      opacity: 0.45;
+    }
+    @keyframes riseFloat {
+      0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.5; }
+      85% { opacity: 0.45; }
+      100% { transform: translateY(-115vh) translateX(28px) rotate(220deg); opacity: 0; }
+    }
+
+    .app-wrap {
       width: 100%;
-      max-width: 540px;
+      max-width: 620px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
     }
     .card {
-      background: rgba(255, 255, 255, 0.94);
-      border-radius: 24px;
-      padding: 16px;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
-      border: 2px solid #ffffff;
+      background: var(--panel-bg);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+      border: 2px solid rgba(255, 255, 255, 0.85);
     }
     .btn {
       border: none;
-      border-radius: 16px;
+      border-radius: 14px;
       font-weight: 800;
       cursor: pointer;
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
-      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.16);
       font-family: inherit;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.18);
     }
     .btn:active {
       transform: translateY(3px);
-      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.16);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.18);
     }
-    .btn-amber { background: linear-gradient(180deg, #fbbf24, #f59e0b); color: #fff; }
-    .btn-blue { background: linear-gradient(180deg, #60a5fa, #3b82f6); color: #fff; }
-    .btn-purple { background: linear-gradient(180deg, #a78bfa, #8b5cf6); color: #fff; }
+    .btn-amber { background: linear-gradient(180deg, #fbbf24, #d97706); color: #fff; }
+    .btn-blue { background: linear-gradient(180deg, #60a5fa, #2563eb); color: #fff; }
+    .btn-purple { background: linear-gradient(180deg, #a78bfa, #7c3aed); color: #fff; }
+    .btn-green { background: linear-gradient(180deg, #34d399, #059669); color: #fff; }
     .btn-soft { background: #f1f5f9; color: #334155; border: 2px solid #cbd5e1; }
 
-    /* 版本標籤 */
-    .ver-tag {
+    .ver-pill {
       display: inline-block;
-      background: #e2e8f0;
-      color: #475569;
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #f59e0b;
       font-size: 0.72rem;
-      font-weight: 800;
+      font-weight: 900;
       padding: 2px 8px;
       border-radius: 999px;
-      letter-spacing: 0.03em;
     }
 
-    /* 玩家選擇畫面 */
-    .title-hero {
+    /* 五大稀有度色彩 */
+    .rarity-common { border-color: #94a3b8 !important; background: linear-gradient(180deg, #ffffff, #f8fafc) !important; }
+    .rarity-uncommon { border-color: #22c55e !important; background: linear-gradient(180deg, #ffffff, #f0fdf4) !important; }
+    .rarity-rare { border-color: #3b82f6 !important; background: linear-gradient(180deg, #ffffff, #eff6ff) !important; }
+    .rarity-epic { border-color: #a855f7 !important; background: linear-gradient(180deg, #ffffff, #faf5ff) !important; box-shadow: 0 0 12px rgba(168, 85, 247, 0.25); }
+    .rarity-legendary { border-color: #f59e0b !important; background: linear-gradient(180deg, #fffbeb, #fef3c7) !important; box-shadow: 0 0 14px rgba(245, 158, 11, 0.42); }
+
+    .r-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+      color: #fff;
+    }
+    .rb-common { background: #64748b; }
+    .rb-uncommon { background: #16a34a; }
+    .rb-rare { background: #2563eb; }
+    .rb-epic { background: #9333ea; }
+    .rb-legendary { background: linear-gradient(90deg, #f59e0b, #ea580c); }
+
+    /* 帳號登入大廳 */
+    .hero-header {
       text-align: center;
-      padding: 8px 0 4px;
+      margin-bottom: 10px;
     }
-    .title-hero h1 {
+    .hero-header h1 {
+      margin: 4px 0 2px;
+      font-size: 1.45rem;
+      color: #0f172a;
+    }
+    .hero-header p {
       margin: 0;
-      font-size: 1.5rem;
-      color: #b45309;
+      font-size: 0.86rem;
+      color: var(--text-sub);
     }
-    .title-hero p {
-      margin: 6px 0 0;
-      font-size: 0.92rem;
-      color: #64748b;
-    }
-    .player-card {
+    .account-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      background: #fffbeb;
-      border: 3px solid #fcd34d;
-      border-radius: 20px;
-      padding: 14px;
-      margin-top: 12px;
-    }
-    .player-avatar {
-      font-size: 2.8rem;
-      width: 62px;
-      height: 62px;
-      background: #fff;
+      gap: 10px;
+      padding: 12px;
       border-radius: 18px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      margin-top: 8px;
+    }
+    .acc-avatar {
+      font-size: 2.3rem;
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+      border: 2px solid #cbd5e1;
       flex-shrink: 0;
     }
-    .player-info {
+    .acc-main {
       flex: 1;
       min-width: 0;
     }
-    .player-name-row {
+    .acc-name {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .acc-meta {
       display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .tag-chip {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .tag-level {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .tag-dex {
+      background: #f3e8ff;
+      color: #6b21a8;
+    }
+
+    /* 遊戲頂部狀態 */
+    .top-hud {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
+      justify-content: space-between;
       gap: 6px;
     }
-    .player-name {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: #0f172a;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .edit-btn {
-      background: #fef3c7;
-      border: 1px solid #f59e0b;
-      border-radius: 8px;
-      padding: 2px 7px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #b45309;
-      cursor: pointer;
-    }
-    .player-stats {
-      font-size: 0.88rem;
-      color: #475569;
-      margin-top: 4px;
-      font-weight: 700;
-    }
-
-    /* 遊戲頂部列 */
-    .top-bar {
+    .hud-group {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      gap: 5px;
     }
-    .pill {
-      background: #fffbeb;
-      border: 2px solid #fbbf24;
+    .stat-pill {
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
       border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 0.86rem;
+      padding: 4px 10px;
+      font-size: 0.8rem;
       font-weight: 800;
-      color: #92400e;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
     }
-    .switch-player-btn {
-      padding: 7px 11px;
-      font-size: 0.84rem;
-      border-radius: 999px;
-    }
-
-    /* 出戰夥伴舞台 */
-    .stage-box {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      background: linear-gradient(135deg, #f0f9ff 0%, #fefce8 100%);
-      border-radius: 20px;
-      padding: 12px 14px;
-      border: 2px solid #e0f2fe;
-      margin-top: 10px;
-    }
-    .pet-emoji {
-      font-size: 3.8rem;
-      line-height: 1;
-      cursor: pointer;
-      animation: bounceFloat 2.6s ease-in-out infinite;
-      flex-shrink: 0;
-    }
-    @keyframes bounceFloat {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-6px) scale(1.04); }
-    }
-    .pet-meta {
-      flex: 1;
-      min-width: 0;
-    }
-    .pet-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: #0f172a;
-    }
-    .pet-speech {
-      font-size: 0.85rem;
-      color: #475569;
-      margin-top: 2px;
-    }
-    .xp-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: #334155;
+    .xp-wrap {
       margin-top: 8px;
     }
+    .xp-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #334155;
+    }
     .xp-bar {
-      height: 12px;
+      height: 10px;
       background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
-      margin-top: 4px;
+      margin-top: 3px;
     }
     .xp-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #38bdf8, #6366f1);
+      background: linear-gradient(90deg, #38bdf8, #8b5cf6);
       transition: width 0.3s ease;
     }
 
-    /* 難度與圖鑑快捷列 */
-    .control-row {
-      display: grid;
-      grid-template-columns: 1.3fr 1fr;
+    /* 寶可夢式戰鬥舞台 */
+    .battle-arena {
+      border-radius: 20px;
+      padding: 12px;
+      border: 2px solid rgba(255,255,255,0.9);
+      position: relative;
+      overflow: hidden;
+    }
+    .arena-ocean {
+      background: linear-gradient(180deg, #bae6fd 0%, #38bdf8 55%, #0284c7 100%);
+    }
+    .arena-dino {
+      background: linear-gradient(180deg, #ecfccb 0%, #86efac 55%, #166534 100%);
+    }
+    .arena-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
+    }
+    .fighter-box {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.86);
+      border-radius: 16px;
+      padding: 8px 10px;
+      text-align: center;
+      border: 2px solid #fff;
+    }
+    .fighter-emoji {
+      font-size: 3.1rem;
+      line-height: 1.1;
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+    .attack-right { transform: translateX(18px) scale(1.15) !important; }
+    .attack-left { transform: translateX(-18px) scale(1.15) !important; }
+    .hit-shake { animation: hitShake 0.35s ease; }
+    @keyframes hitShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+    .hp-bar {
+      height: 8px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .hp-fill-ally { height: 100%; width: 100%; background: #22c55e; transition: width 0.3s; }
+    .hp-fill-enemy { height: 100%; width: 100%; background: #ef4444; transition: width 0.3s; }
+    .vs-badge {
+      font-weight: 900;
+      font-size: 1rem;
+      color: #fff;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    }
+
+    /* 功能列與越級提示 */
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 6px;
       margin-top: 10px;
     }
     select.grade-select {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 14px;
+      padding: 9px 8px;
+      border-radius: 12px;
       border: 2px solid #cbd5e1;
-      background: #ffffff;
-      font-size: 0.92rem;
+      background: #fff;
+      font-size: 0.84rem;
       font-weight: 800;
-      color: #1e293b;
       font-family: inherit;
     }
-    .dex-btn {
-      padding: 10px 12px;
-      font-size: 0.92rem;
-      display: flex;
+    .levelup-banner {
+      display: none;
+      margin-top: 8px;
+      background: linear-gradient(90deg, #fef08a, #fed7aa);
+      border: 2px solid #f59e0b;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: #9a3412;
       align-items: center;
-      justify-content: center;
-      gap: 4px;
+      justify-content: space-between;
+      gap: 8px;
     }
+    .levelup-banner.show { display: flex; }
 
-    /* 題目區 */
-    .q-card {
-      text-align: center;
+    /* 題目與 6 選 1 */
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
     }
-    .q-tag {
-      display: inline-block;
+    .q-badge {
       background: #e0e7ff;
       color: #3730a3;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
     }
-    .q-text {
-      font-size: clamp(1.35rem, 5.2vw, 1.85rem);
+    .streak-badge {
+      background: #ffedd5;
+      color: #c2410c;
+      font-size: 0.78rem;
       font-weight: 900;
-      color: #0f172a;
-      margin: 12px 0;
-      line-height: 1.35;
-      min-height: 2.7em;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .q-box {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 12px;
+      min-height: 76px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #f8fafc;
-      border-radius: 18px;
-      padding: 12px;
-      border: 2px dashed #cbd5e1;
+      text-align: center;
+      font-size: clamp(1.2rem, 4.5vw, 1.65rem);
+      font-weight: 900;
+      line-height: 1.3;
     }
-    .choices-grid {
+    .six-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
     }
-    .choice-btn {
+    @media (min-width: 480px) {
+      .six-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .opt-btn {
       background: #ffffff;
       border: 2.5px solid #cbd5e1;
       color: #0f172a;
-      font-size: clamp(1.1rem, 4vw, 1.35rem);
-      padding: 15px 8px;
-      min-height: 60px;
-      border-radius: 18px;
+      font-size: clamp(1rem, 3.6vw, 1.25rem);
+      padding: 13px 6px;
+      min-height: 54px;
+      border-radius: 15px;
     }
-    .choice-btn.ok {
-      background: #dcfce7;
-      border-color: #22c55e;
-      color: #166534;
-    }
-    .choice-btn.no {
-      background: #fee2e2;
-      border-color: #ef4444;
-      color: #991b1b;
-    }
-    .feedback {
-      margin-top: 10px;
-      min-height: 44px;
-      font-size: 0.92rem;
+    .opt-btn.correct { background: #dcfce7; border-color: #22c55e; color: #166534; }
+    .opt-btn.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+    .msg-box {
+      margin-top: 8px;
+      min-height: 38px;
+      font-size: 0.86rem;
       font-weight: 800;
+      border-radius: 12px;
+      padding: 6px 10px;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 6px 10px;
-      border-radius: 12px;
     }
 
-    /* 彈窗系統（圖鑑 & 升級慶祝） */
-    .modal-backdrop {
+    /* Modal 視窗 */
+    .modal {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.58);
+      background: rgba(15, 23, 42, 0.62);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      z-index: 50;
+      padding: 14px;
+      z-index: 60;
     }
-    .modal-backdrop.show {
-      display: flex;
-    }
-    .modal-box {
+    .modal.show { display: flex; }
+    .modal-panel {
       width: 100%;
-      max-width: 480px;
+      max-width: 540px;
       max-height: 86dvh;
       overflow-y: auto;
-      background: #ffffff;
-      border-radius: 26px;
-      padding: 18px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      background: #fff;
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
     }
-    .tab-row {
+    .tab-bar {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin: 12px 0;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0;
     }
     .tab-btn {
-      padding: 9px 4px;
+      padding: 9px;
       border-radius: 12px;
       border: 2px solid #e2e8f0;
       background: #f8fafc;
       font-weight: 800;
-      font-size: 0.85rem;
       cursor: pointer;
     }
     .tab-btn.active {
@@ -372,697 +452,326 @@
       border-color: #f59e0b;
       color: #92400e;
     }
-    .dex-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
     }
-    .dex-item {
-      border: 2px solid #e2e8f0;
-      border-radius: 18px;
-      padding: 12px 8px;
+    .f-chip {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+    }
+    .f-chip.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .dex-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 400px) {
+      .dex-list { grid-template-columns: repeat(2, 1fr); }
+    }
+    .dex-card {
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 9px 6px;
       text-align: center;
-      background: #ffffff;
       position: relative;
       cursor: pointer;
     }
-    .dex-item.locked {
-      background: #f1f5f9;
+    .dex-card.locked {
+      opacity: 0.72;
       cursor: default;
+      background: #f1f5f9 !important;
     }
-    .dex-item.equipped {
-      border-color: #f59e0b;
-      background: #fffbeb;
+    .dex-card.locked .dex-icon {
+      filter: brightness(0) opacity(0.26);
     }
-    .dex-emoji {
-      font-size: 2.6rem;
-      line-height: 1.1;
-    }
-    .dex-item.locked .dex-emoji {
-      filter: brightness(0) opacity(0.28);
-    }
-    .dex-name {
-      font-weight: 800;
-      font-size: 0.92rem;
-      margin-top: 4px;
-    }
-    .dex-sub {
-      font-size: 0.76rem;
-      color: #64748b;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-    .badge-equipped {
+    .dex-icon { font-size: 2.2rem; line-height: 1.1; }
+    .dex-title { font-size: 0.82rem; font-weight: 900; margin-top: 3px; }
+    .dex-hint { font-size: 0.68rem; font-weight: 700; color: #475569; margin-top: 2px; }
+    .active-tag {
       position: absolute;
-      top: 6px;
-      right: 6px;
-      background: #f59e0b;
+      top: 5px;
+      right: 5px;
+      background: #ef4444;
       color: #fff;
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 2px 6px;
+      font-size: 0.64rem;
+      font-weight: 900;
+      padding: 1px 5px;
       border-radius: 999px;
     }
-    .footer-ver {
-      text-align: center;
-      font-size: 0.75rem;
-      color: #94a3b8;
+    .input-field {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      font-size: 0.95rem;
       font-weight: 700;
-      margin-top: 2px;
+      margin-top: 6px;
+      font-family: inherit;
     }
+    .form-group { margin-bottom: 10px; }
+    .form-label { font-size: 0.84rem; font-weight: 800; color: #334155; }
   </style>
 </head>
-<body>
-  <div class="container">
-    <!-- 1. 雙人選擇畫面 -->
-    <div id="selectScreen" class="card">
-      <div class="title-hero">
-        <div style="margin-bottom:4px;"><span class="ver-tag">Ver. 1.0</span></div>
-        <h1>🧮 數學小勇士・進化圖鑑</h1>
-        <p>揀選玩家檔案，獨立保存等級同 24 隻怪物圖鑑！</p>
+<body class="theme-ocean">
+  <div id="ambientLayer" class="ambient-layer"></div>
+
+  <div class="app-wrap">
+    <!-- 1. 帳號登入與建立大廳 -->
+    <div id="loginScreen" class="card">
+      <div class="hero-header">
+        <span class="ver-pill">Ver. 2.0</span>
+        <h1>⚔️ 數學小勇士・深海與恐龍戰鬥圖鑑</h1>
+        <p>獨立帳號密碼登入・顯示班級與遊戲程度・110 隻生物圖鑑</p>
       </div>
-      <div id="playerList"></div>
+
+      <div id="accountList"></div>
+
+      <button type="button" id="openCreateAccBtn" class="btn btn-green" style="width:100%; padding:12px; margin-top:12px; font-size:1rem;">
+        ➕ 建立新帳號（設定名稱、密碼、班級）
+      </button>
     </div>
 
-    <!-- 2. 主遊戲畫面 -->
-    <div id="gameScreen" style="display:none; flex-direction:column; gap:12px;">
+    <!-- 2. 主戰鬥遊戲畫面 -->
+    <div id="gameScreen" style="display:none; flex-direction:column; gap:10px;">
       <div class="card">
-        <div class="top-bar">
-          <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
-            <span class="pill" id="hudPlayerName">👤 玩家 1</span>
-            <span class="pill" id="hudLevel">⭐ Lv.1</span>
-            <span class="ver-tag">Ver. 1.0</span>
+        <div class="top-hud">
+          <div class="hud-group">
+            <span class="stat-pill" id="hudUser">👤 玩家</span>
+            <span class="stat-pill" id="hudClass">🏫 班級</span>
+            <span class="stat-pill" id="hudLv">⭐ Lv.1</span>
+            <span class="stat-pill" id="hudCoins">🪙 0</span>
           </div>
-          <div style="display:flex; gap:6px;">
-            <button type="button" id="soundToggleBtn" class="btn btn-soft switch-player-btn">🔊</button>
-            <button type="button" id="switchPlayerBtn" class="btn btn-amber switch-player-btn">切換玩家</button>
+          <div class="hud-group">
+            <span class="ver-pill">Ver. 2.0</span>
+            <button type="button" id="soundBtn" class="btn btn-soft" style="padding:5px 9px; font-size:0.8rem;">🔊</button>
+            <button type="button" id="logoutBtn" class="btn btn-amber" style="padding:5px 10px; font-size:0.8rem;">登出／切換</button>
           </div>
         </div>
 
-        <div class="stage-box">
-          <div id="activePetEmoji" class="pet-emoji" title="撳我打氣">🧚</div>
-          <div class="pet-meta">
-            <div class="pet-title" id="activePetName">Lv.1 小花精靈</div>
-            <div class="pet-speech" id="petSpeech">一齊答題升級，解鎖更多夥伴啦！</div>
-            <div class="xp-row">
-              <span>經驗值 XP</span>
-              <span id="xpLabel">0 / 50</span>
+        <div class="xp-wrap">
+          <div class="xp-top">
+            <span id="hudGradeText">程度：K3–小二</span>
+            <span id="hudXpText">XP 0 / 50</span>
+          </div>
+          <div class="xp-bar"><div id="hudXpFill" class="xp-fill"></div></div>
+        </div>
+
+        <!-- 寶可夢式出戰畫面 -->
+        <div id="battleArena" class="battle-arena arena-ocean" style="margin-top:10px;">
+          <div class="arena-row">
+            <div class="fighter-box">
+              <div style="font-size:0.74rem; font-weight:800; color:#0369a1;" id="allyLabel">出戰：小丑魚</div>
+              <div id="allyEmoji" class="fighter-emoji">🐠</div>
+              <div class="hp-bar"><div id="allyHp" class="hp-fill-ally"></div></div>
             </div>
-            <div class="xp-bar"><div id="xpFill" class="xp-fill"></div></div>
+
+            <div class="vs-badge">VS</div>
+
+            <div class="fighter-box">
+              <div style="font-size:0.74rem; font-weight:800; color:#b91c1c;" id="enemyLabel">關卡守護獸</div>
+              <div id="enemyEmoji" class="fighter-emoji">👾</div>
+              <div class="hp-bar"><div id="enemyHp" class="hp-fill-enemy"></div></div>
+            </div>
+          </div>
+          <div id="battleLog" style="text-align:center; font-size:0.8rem; font-weight:900; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,0.45); margin-top:6px;">
+            答啱數學題，指揮夥伴出招攻擊！
           </div>
         </div>
 
-        <div class="control-row">
-          <select id="gradeSelect" class="grade-select" aria-label="選擇數學難度">
-            <option value="g1">🌱 K3–小二（基礎入門）</option>
-            <option value="g2">🌿 小三–小六（進階四則）</option>
-            <option value="g3">🔥 中一–中三（初中代數）</option>
-            <option value="g4">⚡ 中四–中六（HKDSE挑戰）</option>
+        <div class="action-bar">
+          <select id="gradeSelect" class="grade-select" aria-label="選擇程度">
+            <option value="g1">K3–小二</option>
+            <option value="g2">小三–小六</option>
+            <option value="g3">中一–中三</option>
+            <option value="g4">中四–中六</option>
           </select>
-          <button type="button" id="openDexBtn" class="btn btn-purple dex-btn">
-            📖 我的圖鑑 (<span id="dexCountBadge">3/24</span>)
+          <button type="button" id="openDexBtn" class="btn btn-purple" style="padding:9px 6px; font-size:0.84rem;">
+            📖 圖鑑 (<span id="dexProg">0/110</span>)
+          </button>
+          <button type="button" id="openEggBtn" class="btn btn-amber" style="padding:9px 6px; font-size:0.84rem;">
+            🥚 抽蛋 (50🪙)
           </button>
         </div>
+
+        <div id="levelUpBanner" class="levelup-banner">
+          <span id="levelUpBannerText">🔥 連續答對 5 題！可以越級挑戰下一個程度！</span>
+          <button type="button" id="jumpGradeBtn" class="btn btn-green" style="padding:5px 10px; font-size:0.78rem; white-space:nowrap;">立即越級</button>
+        </div>
       </div>
 
-      <div class="card q-card">
-        <span class="q-tag" id="qTopicTag">20以內加減法</span>
-        <div class="q-text" id="qText">載入中...</div>
-        <div class="choices-grid" id="choicesGrid"></div>
-        <div class="feedback" id="feedbackBox"></div>
+      <div class="card">
+        <div class="q-header">
+          <span class="q-badge" id="qTopic">題型</span>
+          <span class="streak-badge" id="streakBadge">🔥 連對：0</span>
+        </div>
+        <div class="q-box" id="qText">準備出題...</div>
+        <div class="six-grid" id="sixChoices"></div>
+        <div class="msg-box" id="msgBox"></div>
       </div>
-
-      <div class="footer-ver">數學小勇士・雙人進化圖鑑 Ver. 1.0</div>
     </div>
   </div>
 
-  <!-- 3. 怪物圖鑑 Modal -->
-  <div id="dexModal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="top-bar">
-        <h2 style="margin:0; font-size:1.2rem;">📖 我的怪物圖鑑 (<span id="modalDexCount">3/24</span>)</h2>
-        <button type="button" id="closeDexBtn" class="btn btn-soft" style="padding:6px 12px;">✕ 關閉</button>
+  <!-- Modal 1: 密碼登入 -->
+  <div id="pwdModal" class="modal">
+    <div class="modal-panel" style="max-width:380px;">
+      <h3 style="margin:0 0 6px;" id="pwdModalTitle">🔐 輸入帳號密碼</h3>
+      <p style="margin:0 0 10px; font-size:0.84rem; color:#64748b;" id="pwdModalSub"></p>
+      <input type="password" id="pwdInput" class="input-field" placeholder="輸入密碼" autocomplete="off" />
+      <div id="pwdErr" style="color:#dc2626; font-size:0.82rem; font-weight:800; min-height:20px; margin-top:4px;"></div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button type="button" id="cancelPwdBtn" class="btn btn-soft" style="flex:1; padding:10px;">取消</button>
+        <button type="button" id="confirmPwdBtn" class="btn btn-blue" style="flex:1; padding:10px;">登入</button>
       </div>
-      <p style="margin:6px 0 0; font-size:0.84rem; color:#64748b;">點擊已解鎖嘅夥伴，就可以設為陪伴出戰！</p>
-      <div class="tab-row">
-        <button type="button" class="tab-btn active" data-tab="spirit">✨ 精靈風格</button>
-        <button type="button" class="tab-btn" data-tab="dino">🦕 恐龍世界</button>
-        <button type="button" class="tab-btn" data-tab="ocean">🐠 海洋生物</button>
-      </div>
-      <div id="dexGrid" class="dex-grid"></div>
     </div>
   </div>
 
-  <!-- 4. 升級解鎖慶祝 Modal -->
-  <div id="unlockModal" class="modal-backdrop">
-    <div class="modal-box" style="text-align:center;">
-      <div style="font-size:1.1rem; font-weight:900; color:#d97706;">🎉 升級成功！新夥伴解鎖！</div>
-      <div id="unlockEmojis" style="font-size:3.5rem; margin:12px 0;">🦄 🦕 🐬</div>
-      <div id="unlockNames" style="font-weight:800; font-size:1rem; color:#1e293b; line-height:1.5;"></div>
-      <p style="font-size:0.85rem; color:#64748b; margin:8px 0 14px;">已收入「我的圖鑑」，隨時可以換佢出戰！</p>
-      <button type="button" id="closeUnlockBtn" class="btn btn-amber" style="width:100%; padding:12px; font-size:1.05rem;">太好啦！繼續冒險</button>
+  <!-- Modal 2: 建立新帳號 -->
+  <div id="createAccModal" class="modal">
+    <div class="modal-panel" style="max-width:420px;">
+      <h3 style="margin:0 0 10px;">➕ 建立獨立帳號</h3>
+      <div class="form-group">
+        <label class="form-label">玩家名稱</label>
+        <input type="text" id="newAccName" class="input-field" placeholder="例如：阿朗 / 晞晞" maxlength="12" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">登入密碼（最少 2 位字元）</label>
+        <input type="password" id="newAccPwd" class="input-field" placeholder="設定密碼" maxlength="20" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">學校班級</label>
+        <select id="newAccClass" class="input-field">
+          <option value="K3">K3</option>
+          <option value="小一">小一</option>
+          <option value="小二">小二</option>
+          <option value="小三">小三</option>
+          <option value="小四">小四</option>
+          <option value="小五">小五</option>
+          <option value="小六">小六</option>
+          <option value="中一">中一</option>
+          <option value="中二">中二</option>
+          <option value="中三">中三</option>
+          <option value="中四">中四</option>
+          <option value="中五">中五</option>
+          <option value="中六">中六</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">起始數學程度</label>
+        <select id="newAccGrade" class="input-field">
+          <option value="g1">K3–小二</option>
+          <option value="g2">小三–小六</option>
+          <option value="g3">中一–中三</option>
+          <option value="g4">中四–中六</option>
+        </select>
+      </div>
+      <div id="createErr" style="color:#dc2626; font-size:0.82rem; font-weight:800; min-height:20px;"></div>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button type="button" id="cancelCreateBtn" class="btn btn-soft" style="flex:1; padding:10px;">取消</button>
+        <button type="button" id="confirmCreateBtn" class="btn btn-green" style="flex:1; padding:10px;">建立並開始</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: 110 隻生物圖鑑（海洋 56 + 恐龍 54，五大稀有度） -->
+  <div id="dexModal" class="modal">
+    <div class="modal-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">📖 生物圖鑑 (<span id="dexModalCount">0/110</span>)</h3>
+        <button type="button" id="closeDexBtn" class="btn btn-soft" style="padding:5px 10px; font-size:0.82rem;">✕ 關閉</button>
+      </div>
+      <p style="margin:4px 0 6px; font-size:0.78rem; color:#64748b;">
+        普通(灰/白) → 優秀(綠) → 稀有(藍) → 史詩(紫) → 傳說(金橙)。點擊已解鎖生物可設為出戰夥伴！
+      </p>
+      <div class="tab-bar">
+        <button type="button" class="tab-btn active" data-dtab="ocean">🐠 海洋生物 (56)</button>
+        <button type="button" class="tab-btn" data-dtab="dino">🦕 恐龍世界 (54)</button>
+      </div>
+      <div class="filter-row" id="rarityFilter">
+        <button type="button" class="f-chip active" data-rar="all">全部</button>
+        <button type="button" class="f-chip" data-rar="common">普通</button>
+        <button type="button" class="f-chip" data-rar="uncommon">優秀</button>
+        <button type="button" class="f-chip" data-rar="rare">稀有</button>
+        <button type="button" class="f-chip" data-rar="epic">史詩</button>
+        <button type="button" class="f-chip" data-rar="legendary">傳說</button>
+      </div>
+      <div class="dex-list" id="dexList"></div>
+    </div>
+  </div>
+
+  <!-- Modal 4: 神秘孵化蛋 / 解鎖通知 -->
+  <div id="eggModal" class="modal">
+    <div class="modal-panel" style="max-width:390px; text-align:center;">
+      <h3 style="margin:0 0 6px;" id="eggTitle">🥚 神秘孵化蛋</h3>
+      <p style="margin:0 0 10px; font-size:0.84rem; color:#64748b;" id="eggSub">花費 50 金幣孵化一隻海洋或恐龍夥伴！</p>
+      <div id="eggResultIcon" style="font-size:4rem; margin:10px 0;">🥚</div>
+      <div id="eggResultName" style="font-size:1.1rem; font-weight:900;"></div>
+      <div id="eggResultRarity" style="margin-top:4px;"></div>
+      <div id="eggResultDesc" style="font-size:0.82rem; color:#475569; margin-top:6px;"></div>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button type="button" id="closeEggBtn" class="btn btn-soft" style="flex:1; padding:10px;">關閉</button>
+        <button type="button" id="hatchAgainBtn" class="btn btn-amber" style="flex:1; padding:10px;">再孵一隻 (50🪙)</button>
+      </div>
     </div>
   </div>
 
   <script>
-    const APP_VERSION = "Ver. 1.0";
-
-    // 三大生物主題 × 8 隻怪物（共 24 隻，對應 Lv.1 至 Lv.8 解鎖）
-    const MONSTERS = [
-      // 精靈風格 (spirit)
-      { id: "s1", theme: "spirit", reqLv: 1, emoji: "🧚", name: "小花精靈" },
-      { id: "s2", theme: "spirit", reqLv: 2, emoji: "🦋", name: "幻彩蝶仙" },
-      { id: "s3", theme: "spirit", reqLv: 3, emoji: "🦊", name: "九尾靈狐" },
-      { id: "s4", theme: "spirit", reqLv: 4, emoji: "🦄", name: "星光獨角獸" },
-      { id: "s5", theme: "spirit", reqLv: 5, emoji: "🦉", name: "智慧夜梟" },
-      { id: "s6", theme: "spirit", reqLv: 6, emoji: "🧝", name: "森林守護者" },
-      { id: "s7", theme: "spirit", reqLv: 7, emoji: "🐉", name: "翡翠聖龍" },
-      { id: "s8", theme: "spirit", reqLv: 8, emoji: "👑", name: "光輝精靈王" },
-
-      // 恐龍世界 (dino)
-      { id: "d1", theme: "dino", reqLv: 1, emoji: "🐣", name: "破殼小恐龍" },
-      { id: "d2", theme: "dino", reqLv: 2, emoji: "🦎", name: "迅捷小蜥龍" },
-      { id: "d3", theme: "dino", reqLv: 3, emoji: "🐢", name: "鐵甲三角龍" },
-      { id: "d4", theme: "dino", reqLv: 4, emoji: "🦕", name: "長頸腕龍" },
-      { id: "d5", theme: "dino", reqLv: 5, emoji: "🦅", name: "烈風翼手龍" },
-      { id: "d6", theme: "dino", reqLv: 6, emoji: "🐊", name: "巨齒滄龍" },
-      { id: "d7", theme: "dino", reqLv: 7, emoji: "🦖", name: "霸王暴龍" },
-      { id: "d8", theme: "dino", reqLv: 8, emoji: "🌋", name: "熔岩恐龍皇" },
-
-      // 海洋生物 (ocean)
-      { id: "o1", theme: "ocean", reqLv: 1, emoji: "🐠", name: "珊瑚小丑魚" },
-      { id: "o2", theme: "ocean", reqLv: 2, emoji: "🦀", name: "泡泡寄居蟹" },
-      { id: "o3", theme: "ocean", reqLv: 3, emoji: "🐡", name: "氣球河豚" },
-      { id: "o4", theme: "ocean", reqLv: 4, emoji: "🐙", name: "深海八爪魚" },
-      { id: "o5", theme: "ocean", reqLv: 5, emoji: "🐬", name: "跳躍海豚" },
-      { id: "o6", theme: "ocean", reqLv: 6, emoji: "🦭", name: "極地海豹" },
-      { id: "o7", theme: "ocean", reqLv: 7, emoji: "🦈", name: "深藍大白鯊" },
-      { id: "o8", theme: "ocean", reqLv: 8, emoji: "🐋", name: "傳說藍鯨王" }
-    ];
-
-    const STORAGE_KEY = "math_dual_dex_v1";
-
-    function createDefaultPlayer(name, defaultPet) {
-      return {
-        name: name,
-        level: 1,
-        xp: 0,
-        grade: "g1",
-        petId: defaultPet,
-        sound: true
-      };
-    }
-
-    let appData = {
-      players: [
-        createDefaultPlayer("玩家 1", "s1"),
-        createDefaultPlayer("玩家 2", "d1")
-      ]
+    const RARITY_INFO = {
+      common: { label: "普通", badge: "rb-common", cls: "rarity-common" },
+      uncommon: { label: "優秀", badge: "rb-uncommon", cls: "rarity-uncommon" },
+      rare: { label: "稀有", badge: "rb-rare", cls: "rarity-rare" },
+      epic: { label: "史詩", badge: "rb-epic", cls: "rarity-epic" },
+      legendary: { label: "傳說", badge: "rb-legendary", cls: "rarity-legendary" }
     };
 
-    let activePlayerIdx = 0;
-    let currentTab = "spirit";
-    let currentQ = null;
-    let lockedInput = false;
-    let audioCtx = null;
-
-    function loadData() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.players) && parsed.players.length === 2) {
-            appData = parsed;
-          }
-        }
-      } catch (e) {}
-    }
-
-    function saveData() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-      } catch (e) {}
-    }
-
-    function getPlayer() {
-      return appData.players[activePlayerIdx];
-    }
-
-    function getUnlockedMonsters(level) {
-      return MONSTERS.filter(m => level >= m.reqLv);
-    }
-
-    function getMonsterById(id) {
-      return MONSTERS.find(m => m.id === id) || MONSTERS[0];
-    }
-
-    function xpRequired(level) {
-      return 50 + (level - 1) * 25;
-    }
-
-    // Web Audio API 合成音效（無需外部音檔）
-    function playSound(type) {
-      const p = getPlayer();
-      if (!p || !p.sound) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        if (type === "win") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(523.25, now);
-          osc.frequency.setValueAtTime(659.25, now + 0.08);
-          osc.frequency.setValueAtTime(783.99, now + 0.16);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-          osc.start(now);
-          osc.stop(now + 0.32);
-        } else if (type === "levelup") {
-          osc.type = "triangle";
-          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-            osc.frequency.setValueAtTime(freq, now + i * 0.09);
-          });
-          gain.gain.setValueAtTime(0.16, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-          osc.start(now);
-          osc.stop(now + 0.45);
-        } else {
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(210, now);
-          osc.frequency.setValueAtTime(175, now + 0.1);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-          osc.start(now);
-          osc.stop(now + 0.22);
-        }
-      } catch (e) {}
-    }
-
-    function rand(min, max) {
-      return Math.floor(Math.random() * (max - min + 1)) + min;
-    }
-
-    function shuffle(arr) {
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
-    }
-
-    // 四大難度數學題庫生成器（保證 4 個不重複選項）
-    function generateQuestion(grade) {
-      if (grade === "g1") {
-        // K3–小二：20以內加減法、比大小
-        const mode = rand(1, 3);
-        if (mode === 1) {
-          const a = rand(1, 12), b = rand(1, 8);
-          const ans = a + b;
-          return buildNumQ("20以內加法", `${a} + ${b} = ?`, ans, `由 ${a} 開始向上數 ${b} 格`, 15);
-        } else if (mode === 2) {
-          const b = rand(1, 9), ans = rand(1, 11), a = b + ans;
-          return buildNumQ("20以內減法", `${a} - ${b} = ?`, ans, `諗下 ${b} 加幾多會等於 ${a}`, 15);
-        } else {
-          const a = rand(1, 20), b = rand(1, 20);
-          const ans = a > b ? ">" : (a < b ? "<" : "=");
-          return {
-            topic: "數字比大小",
-            text: `${a}  [ ？ ]  ${b}`,
-            ans: ans,
-            choices: [">", "<", "=", "唔知"],
-            hint: a === b ? "兩邊數字一樣大，所以用 =" : "開口（> 或 <）永遠向住大啲嗰個數字！",
-            xp: 15
-          };
-        }
-      }
-
-      if (grade === "g2") {
-        // 小三–小六：四則運算、簡單分數／小數、周界與面積
-        const mode = rand(1, 4);
-        if (mode === 1) {
-          const a = rand(4, 12), b = rand(3, 9), c = rand(2, 15);
-          const ans = a * b + c;
-          return buildNumQ("四則混合運算", `${a} × ${b} + ${c} = ?`, ans, `先乘除後加減：先計 ${a}×${b}=${a*b}，再加 ${c}`, 20);
-        } else if (mode === 2) {
-          const den = [4, 5, 8, 10][rand(0, 3)];
-          const n1 = rand(1, den - 2), n2 = rand(1, den - n1);
-          const ans = `${n1 + n2}/${den}`;
-          const wrong = [`${n1 + n2}/${den * 2}`, `${Math.abs(n1 - n2) + 1}/${den}`, `${n1 + n2 + 1}/${den}`];
-          return {
-            topic: "同分母分數加法",
-            text: `${n1}/${den} + ${n2}/${den} = ?`,
-            ans,
-            choices: shuffle([ans, ...wrong]),
-            hint: `分母相同（${den}）唔變，只要將分子 ${n1} + ${n2} 相加`,
-            xp: 20
-          };
-        } else if (mode === 3) {
-          const a = rand(1, 5) * 0.5, b = rand(1, 4) * 0.5;
-          const ans = (a + b).toFixed(1);
-          const set = new Set([ans]);
-          while (set.size < 4) set.add((Number(ans) + rand(-3, 4) * 0.5).toFixed(1));
-          return {
-            topic: "小數加法",
-            text: `${a.toFixed(1)} + ${b.toFixed(1)} = ?`,
-            ans,
-            choices: shuffle(Array.from(set)),
-            hint: "對齊小數點之後再相加",
-            xp: 20
-          };
-        } else {
-          const w = rand(3, 10), h = rand(2, 8);
-          if (Math.random() < 0.5) {
-            return buildNumQ("長方形面積", `長 ${w}cm、闊 ${h}cm 嘅長方形面積係幾多 cm²？`, w * h, `長方形面積 = 長 × 闊（${w} × ${h}）`, 20);
-          } else {
-            return buildNumQ("長方形周界", `長 ${w}cm、闊 ${h}cm 嘅長方形周界係幾多 cm？`, (w + h) * 2, `長方形周界 = (長 + 闊) × 2`, 20);
-          }
-        }
-      }
-
-      if (grade === "g3") {
-        // 中一–中三：正負數運算、一元一次方程、百分率、畢氏定理
-        const mode = rand(1, 4);
-        if (mode === 1) {
-          const a = -rand(2, 12), b = rand(3, 15);
-          const ans = a + b;
-          return buildNumQ("正負數運算", `(${a}) + ${b} = ?`, ans, `由 ${a} 向右數 ${b} 格（即 ${b} - ${Math.abs(a)}）`, 25);
-        } else if (mode === 2) {
-          const a = rand(2, 5), x = rand(2, 9), b = rand(1, 10);
-          const c = a * x + b;
-          return buildNumQ("一元一次方程", `解方程：${a}x + ${b} = ${c}，x = ?`, x, `先將 ${c} 減 ${b} 得 ${c - b}，再除以 ${a}`, 25);
-        } else if (mode === 3) {
-          const price = [80, 100, 120, 200, 250][rand(0, 4)];
-          const disc = [10, 20, 25, 50][rand(0, 3)];
-          const ans = price * (100 - disc) / 100;
-          return buildNumQ("百分率折扣", `原價 $${price} 貨品做 ${100 - disc} 折（減 ${disc}%），售價係幾多？`, ans, `售價 = ${price} × (1 - ${disc}%)`, 25);
-        } else {
-          const triples = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17]];
-          const [a, b, c] = triples[rand(0, triples.length - 1)];
-          return buildNumQ("畢氏定理", `直角三角形兩條直角邊長 ${a} 同 ${b}，斜邊 c = ?`, c, `c² = ${a}² + ${b}² = ${a*a + b*b}，開方後得 ${c}`, 25);
-        }
-      }
-
-      // 中四–中六 (HKDSE)：二次方程判別式、對數 log、三角學特殊角、基礎微積分導數
-      const mode = rand(1, 4);
-      if (mode === 1) {
-        const a = rand(1, 3), b = rand(4, 8), c = rand(1, 4);
-        const delta = b * b - 4 * a * c;
-        return buildNumQ("二次方程判別式 Δ", `求 ${a}x² + ${b}x + ${c} = 0 嘅判別式 Δ`, delta, `Δ = b² - 4ac = ${b}² - 4(${a})(${c})`, 35);
-      } else if (mode === 2) {
-        const pairs = [
-          { q: "log₁₀(100) + log₁₀(10) = ?", ans: 3, hint: "log₁₀(100)=2，log₁₀(10)=1，相加得 3" },
-          { q: "log₂(8) = ?", ans: 3, hint: "2 的 3 次方等於 8，所以 log₂(8) = 3" },
-          { q: "log₃(9) = ?", ans: 2, hint: "3² = 9，所以 log₃(9) = 2" },
-          { q: "log₁₀(1000) = ?", ans: 3, hint: "10³ = 1000，所以答案係 3" }
-        ];
-        const pick = pairs[rand(0, pairs.length - 1)];
-        return buildNumQ("對數 Logarithms", pick.q, pick.ans, pick.hint, 35);
-      } else if (mode === 3) {
-        const trig = [
-          { q: "sin 30° + cos 60° = ?", ans: "1", wrong: ["0", "0.5", "√3"], hint: "sin 30° = 0.5 且 cos 60° = 0.5" },
-          { q: "tan 45° = ?", ans: "1", wrong: ["0", "√3", "1/√3"], hint: "45° 等腰直角三角形對邊等於鄰邊，tan 45° = 1" },
-          { q: "sin²30° + cos²30° = ?", ans: "1", wrong: ["0.5", "0.75", "2"], hint: "三角恆等式：sin²θ + cos²θ 永遠等於 1" },
-          { q: "2 sin 30° = ?", ans: "1", wrong: ["0.5", "√2", "√3"], hint: "sin 30° = 1/2，乘 2 等於 1" }
-        ];
-        const pick = trig[rand(0, trig.length - 1)];
-        return {
-          topic: "三角學特殊角",
-          text: pick.q,
-          ans: pick.ans,
-          choices: shuffle([pick.ans, ...pick.wrong]),
-          hint: pick.hint,
-          xp: 35
-        };
-      } else {
-        const n = rand(2, 4), k = rand(2, 5);
-        const ans = `${n * k}x^${n - 1}`.replace("^1", "");
-        const wrong = [
-          `${k}x^${n - 1}`.replace("^1", ""),
-          `${n * k}x^${n}`,
-          `${n + k}x^${n - 1}`.replace("^1", "")
-        ];
-        return {
-          topic: "基礎微積分 (求導數)",
-          text: `若 y = ${k}x^${n}，求 dy/dx`,
-          ans,
-          choices: shuffle([ans, ...wrong]),
-          hint: `冪法則 d/dx(kxⁿ) = n·k·xⁿ⁻¹`,
-          xp: 35
-        };
-      }
-    }
-
-    function buildNumQ(topic, text, ans, hint, xp) {
-      const set = new Set([ans]);
-      while (set.size < 4) {
-        const offset = rand(-5, 5) || 2;
-        set.add(ans + offset);
-      }
-      return {
-        topic,
-        text,
-        ans: String(ans),
-        choices: shuffle(Array.from(set).map(String)),
-        hint,
-        xp
-      };
-    }
-
-    // 渲染雙人選擇畫面
-    function renderPlayerSelect() {
-      const list = document.getElementById("playerList");
-      list.innerHTML = "";
-      appData.players.forEach((pl, idx) => {
-        const pet = getMonsterById(pl.petId);
-        const unlockedCount = getUnlockedMonsters(pl.level).length;
-
-        const card = document.createElement("div");
-        card.className = "player-card";
-        card.innerHTML = `
-          <div class="player-avatar">${pet.emoji}</div>
-          <div class="player-info">
-            <div class="player-name-row">
-              <span class="player-name">${escapeHtml(pl.name)}</span>
-              <button type="button" class="edit-btn" data-edit="${idx}">✏️ 改名</button>
-            </div>
-            <div class="player-stats">⭐ 等級 Lv.${pl.level} ｜ 📖 圖鑑 ${unlockedCount}/24</div>
-          </div>
-          <button type="button" class="btn btn-amber" style="padding:12px 16px; font-size:1rem;" data-play="${idx}">開始玩</button>
-        `;
-        list.appendChild(card);
-      });
-
-      list.querySelectorAll("[data-edit]").forEach(btn => {
-        btn.onclick = () => {
-          const i = Number(btn.dataset.edit);
-          const newName = prompt("請輸入新玩家名稱（最多 10 個字）：", appData.players[i].name);
-          if (newName && newName.trim()) {
-            appData.players[i].name = newName.trim().slice(0, 10);
-            saveData();
-            renderPlayerSelect();
-          }
-        };
-      });
-
-      list.querySelectorAll("[data-play]").forEach(btn => {
-        btn.onclick = () => {
-          activePlayerIdx = Number(btn.dataset.play);
-          document.getElementById("selectScreen").style.display = "none";
-          document.getElementById("gameScreen").style.display = "flex";
-          updateGameHUD();
-          nextQuestion();
-        };
-      });
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-
-    function updateGameHUD() {
-      const p = getPlayer();
-      const pet = getMonsterById(p.petId);
-      const unlockedCount = getUnlockedMonsters(p.level).length;
-      const req = xpRequired(p.level);
-
-      document.getElementById("hudPlayerName").textContent = `👤 ${p.name}`;
-      document.getElementById("hudLevel").textContent = `⭐ Lv.${p.level}`;
-      document.getElementById("soundToggleBtn").textContent = p.sound ? "🔊" : "🔇";
-      document.getElementById("activePetEmoji").textContent = pet.emoji;
-      document.getElementById("activePetName").textContent = `Lv.${pet.reqLv} ${pet.name}`;
-      document.getElementById("xpLabel").textContent = `${p.xp} / ${req}`;
-      document.getElementById("xpFill").style.width = `${Math.min(100, (p.xp / req) * 100)}%`;
-      document.getElementById("gradeSelect").value = p.grade;
-      document.getElementById("dexCountBadge").textContent = `${unlockedCount}/24`;
-    }
-
-    function nextQuestion() {
-      lockedInput = false;
-      const p = getPlayer();
-      currentQ = generateQuestion(p.grade);
-      document.getElementById("qTopicTag").textContent = `${currentQ.topic} (+${currentQ.xp} XP)`;
-      document.getElementById("qText").textContent = currentQ.text;
-      const fb = document.getElementById("feedbackBox");
-      fb.textContent = "";
-      fb.style.background = "transparent";
-
-      const grid = document.getElementById("choicesGrid");
-      grid.innerHTML = "";
-      currentQ.choices.forEach(choice => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "btn choice-btn";
-        btn.textContent = choice;
-        btn.onclick = () => checkAnswer(choice, btn);
-        grid.appendChild(btn);
-      });
-    }
-
-    function checkAnswer(selected, btnEl) {
-      if (lockedInput) return;
-      lockedInput = true;
-      const p = getPlayer();
-      const fb = document.getElementById("feedbackBox");
-
-      if (selected === currentQ.ans) {
-        btnEl.classList.add("ok");
-        const oldLv = p.level;
-        p.xp += currentQ.xp;
-
-        while (p.xp >= xpRequired(p.level)) {
-          p.xp -= xpRequired(p.level);
-          p.level += 1;
-        }
-        saveData();
-        updateGameHUD();
-
-        const newlyUnlocked = MONSTERS.filter(m => m.reqLv > oldLv && m.reqLv <= p.level);
-        if (newlyUnlocked.length > 0) {
-          playSound("levelup");
-          fb.style.background = "#dcfce7";
-          fb.style.color = "#166534";
-          fb.textContent = `🎉 升到 Lv.${p.level}！解鎖咗新夥伴！`;
-          document.getElementById("petSpeech").textContent = "太勁啦！快啲睇下新解鎖嘅夥伴！";
-          showUnlockModal(newlyUnlocked);
-        } else {
-          playSound("win");
-          fb.style.background = "#dcfce7";
-          fb.style.color = "#166534";
-          fb.textContent = `✅ 答啱啦！獲得 +${currentQ.xp} XP！`;
-          document.getElementById("petSpeech").textContent = "你好叻呀！繼續保持！";
-          setTimeout(nextQuestion, 750);
-        }
-      } else {
-        btnEl.classList.add("no");
-        document.querySelectorAll(".choice-btn").forEach(b => {
-          if (b.textContent === currentQ.ans) b.classList.add("ok");
-        });
-        playSound("wrong");
-        fb.style.background = "#fee2e2";
-        fb.style.color = "#991b1b";
-        fb.textContent = `❌ 正確答案係 ${currentQ.ans}｜💡 ${currentQ.hint}`;
-        document.getElementById("petSpeech").textContent = "唔扣分，睇清楚提示再挑戰下一題！";
-        setTimeout(nextQuestion, 1900);
-      }
-    }
-
-    function showUnlockModal(newList) {
-      document.getElementById("unlockEmojis").textContent = newList.map(m => m.emoji).join(" ");
-      document.getElementById("unlockNames").textContent = newList.map(m => `Lv.${m.reqLv} ${m.name}`).join("、");
-      document.getElementById("unlockModal").classList.add("show");
-    }
-
-    function renderDexModal() {
-      const p = getPlayer();
-      const unlockedCount = getUnlockedMonsters(p.level).length;
-      document.getElementById("modalDexCount").textContent = `${unlockedCount}/24`;
-
-      const grid = document.getElementById("dexGrid");
-      grid.innerHTML = "";
-      const list = MONSTERS.filter(m => m.theme === currentTab);
-
-      list.forEach(m => {
-        const unlocked = p.level >= m.reqLv;
-        const equipped = p.petId === m.id;
-        const item = document.createElement("div");
-        item.className = `dex-item ${unlocked ? "" : "locked"} ${equipped ? "equipped" : ""}`;
-        item.innerHTML = `
-          ${equipped ? '<span class="badge-equipped">出戰中</span>' : ""}
-          <div class="dex-emoji">${m.emoji}</div>
-          <div class="dex-name">${unlocked ? m.name : "？？？"}</div>
-          <div class="dex-sub">${unlocked ? "點擊設為陪伴夥伴" : `需要 Lv.${m.reqLv} 解鎖`}</div>
-        `;
-        if (unlocked) {
-          item.onclick = () => {
-            p.petId = m.id;
-            saveData();
-            updateGameHUD();
-            renderDexModal();
-            document.getElementById("petSpeech").textContent = `我係 ${m.name}，陪你一齊計數！`;
-          };
-        }
-        grid.appendChild(item);
-      });
-    }
-
-    // 事件綁定
-    document.getElementById("switchPlayerBtn").onclick = () => {
-      document.getElementById("gameScreen").style.display = "none";
-      document.getElementById("selectScreen").style.display = "block";
-      renderPlayerSelect();
+    const GRADE_LABELS = {
+      g1: "K3–小二",
+      g2: "小三–小六",
+      g3: "中一–中三",
+      g4: "中四–中六"
     };
 
-    document.getElementById("soundToggleBtn").onclick = () => {
-      const p = getPlayer();
-      p.sound = !p.sound;
-      saveData();
-      updateGameHUD();
-    };
+    const GRADE_ORDER = ["g1", "g2", "g3", "g4"];
 
-    document.getElementById("gradeSelect").onchange = (e) => {
-      const p = getPlayer();
-      p.grade = e.target.value;
-      saveData();
-      nextQuestion();
-    };
+    // 110 隻圖鑑：海洋生物 56 隻 + 恐龍世界 54 隻
+    const CREATURES = [
+      // --- 海洋生物 56 隻 ---
+      { id: "o01", cat: "ocean", rar: "common", lv: 1, emoji: "🫧", name: "海泡精靈" },
+      { id: "o02", cat: "ocean", rar: "common", lv: 1, emoji: "🐚", name: "粉貝殼" },
+      { id: "o03", cat: "ocean", rar: "common", lv: 1, emoji: "⭐", name: "沙灘海星" },
+      { id: "o04", cat: "ocean", rar: "common", lv: 2, emoji: "🐠", name: "珊瑚小丑魚" },
+      { id: "o05", cat: "ocean", rar: "common", lv: 2, emoji: "🐟", name: "銀鱗小魚" },
+      { id: "o06", cat: "ocean", rar: "common", lv: 2, emoji: "🦀", name: "紅殼小蟹" },
+      { id: "o07", cat: "ocean", rar: "common", lv: 2, emoji: "🦐", name: "水晶小蝦" },
+      { id: "o08", cat: "ocean", rar: "common", lv: 2, emoji: "🐌", name: "海螺寶寶" },
+      { id: "o09", cat: "ocean", rar: "common", lv: 2, emoji: "🪱", name: "沙蟲夥伴" },
+      { id: "o10", cat: "ocean", rar: "common", lv: 2, emoji: "🪼", name: "透明水母" },
+      { id: "o11", cat: "ocean", rar: "common", lv: 2, emoji: "🪨", name: "礁石寄居蟹" },
+      { id: "o12", cat: "ocean", rar: "common", lv: 2, emoji: "🌿", name: "海草精靈" },
 
-    document.getElementById("activePetEmoji").onclick = () => {
-      playSound("win");
-      const cheers = ["加油呀！你一定計到！", "再升一級就可以解鎖新夥伴啦！", "你係最犀利嘅數學小勇士！"];
-      document.getElementById("petSpeech").textContent = cheers[rand(0, cheers.length - 1)];
-    };
+      { id: "o13", cat: "ocean", rar: "uncommon", lv: 3, emoji: "🐡", name: "氣球河豚" },
+      { id: "o14", cat: "ocean", rar: "uncommon", lv: 3, emoji: "🐢", name: "綠海龜" },
+      { id: "o15", cat: "ocean", rar: "uncommon", lv: 3, emoji: "🦞", name: "大鉗龍蝦" },
+      { id: "o16", cat: "ocean", rar: "uncommon", lv: 3, emoji: "🦑", name: "飛天魷魚" },
+      { id: "o17", cat: "ocean", rar: "uncommon", lv: 4, emoji: "🐡", name: "刺刺河豚" },
+      { id: "o18", cat: "ocean", rar: "uncommon", lv: 4, emoji: "🐠", name: "藍吊魚" },
+      { id: "o19", cat: "ocean", rar: "uncommon", lv: 4, emoji: "🐟", name: "金槍魚" },
+      { id: "o20", cat: "ocean", rar: "uncommon", lv: 4, emoji: "🦀", name: "帝王蟹" },
+      { id: "o21", cat: "ocean", rar: "uncommon", lv: 4, emoji: "🐚", name: "珍珠扇貝" },
+      { id: "o22", cat: "ocean", rar: "uncommon", lv: 4, emoji: "🌊", name: "浪花精靈" },
+      { id: "o23", cat: "ocean", rar: "uncommon", lv: 4, emoji: "🪼", name: "紫光水母" },
+      { id: "o24", cat: "ocean", rar: "uncommon", lv: 4, emoji: "🐢", name: "玳瑁海龜" },
 
-    document.getElementById("openDexBtn").onclick = () => {
-      renderDexModal();
-      document.getElementById("dexModal").classList.add("show");
-    };
-
-    document.getElementById("closeDexBtn").onclick = () => {
-      document.getElementById("dexModal").classList.remove("show");
-    };
-
-    document.getElementById("closeUnlockBtn").onclick = () => {
-      document.getElementById("unlockModal").classList.remove("show");
-      nextQuestion();
-    };
-
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.onclick = () => {
-        currentTab = btn.dataset.tab;
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        renderDexModal();
-      };
-    });
-
-    // 初始化
-    loadData();
-    renderPlayerSelect();
-  </script>
-</body>
-</html>
+      { id: "o25", cat: "ocean", rar: "rare", lv: 5, emoji: "🐙", name: "深海八爪魚" },
+      { id: "o26", cat: "ocean", rar: "rare", lv: 5, emoji: "🐬", name: "跳躍海豚" },
+      { id: "o27", cat: "ocean", rar: "rare", lv: 5, emoji: "🦭", name: "極地海豹" },
+      { id: "o28", cat: "ocean", rar: "rare", lv: 5, emoji: "🐧", name: "帝企鵝" },
+      { id: "o29", cat: "ocean", rar: "rare", lv: 6, emoji: "🦈", name: "礁鯊戰士" },
+      { id: "o30", cat: "
