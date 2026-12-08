@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0284c7" />
-  <title>數學小勇士・深海與恐龍戰鬥圖鑑 Ver. 2.1</title>
+  <title>數學小勇士・卡通 SVG 闖關打 Boss 圖鑑 Ver. 3.1</title>
   <style>
     :root {
       --safe-top: env(safe-area-inset-top, 12px);
@@ -131,8 +131,8 @@
     .rb-legendary { background: linear-gradient(90deg, #f59e0b, #ea580c); }
 
     .hero-header { text-align: center; margin-bottom: 10px; }
-    .hero-header h1 { margin: 4px 0 2px; font-size: 1.45rem; color: #0f172a; }
-    .hero-header p { margin: 0; font-size: 0.86rem; color: var(--text-sub); }
+    .hero-header h1 { margin: 4px 0 2px; font-size: 1.42rem; color: #0f172a; }
+    .hero-header p { margin: 0; font-size: 0.85rem; color: var(--text-sub); }
     .empty-acc-box {
       text-align: center;
       padding: 18px 12px;
@@ -155,9 +155,8 @@
       margin-top: 8px;
     }
     .acc-avatar {
-      font-size: 2.2rem;
-      width: 52px;
-      height: 52px;
+      width: 56px;
+      height: 56px;
       border-radius: 16px;
       background: #fff;
       display: flex;
@@ -165,6 +164,7 @@
       justify-content: center;
       border: 2px solid #cbd5e1;
       flex-shrink: 0;
+      overflow: hidden;
     }
     .acc-main { flex: 1; min-width: 0; }
     .acc-name { font-size: 1.02rem; font-weight: 900; color: #0f172a; }
@@ -188,7 +188,7 @@
       border: 1.5px solid #cbd5e1;
       border-radius: 999px;
       padding: 4px 10px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
     }
     .xp-wrap { margin-top: 8px; }
@@ -196,6 +196,27 @@
     .xp-bar { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 3px; }
     .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #8b5cf6); transition: width 0.3s ease; }
 
+    .stage-bar {
+      margin-top: 8px;
+      background: #fef9c3;
+      border: 1.5px solid #facc15;
+      border-radius: 14px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #854d0e;
+    }
+    .boss-alert {
+      background: linear-gradient(90deg, #fee2e2, #fecaca) !important;
+      border-color: #ef4444 !important;
+      color: #991b1b !important;
+    }
+
+    /* 動態 SVG 卡通角色與戰鬥特效 */
     .battle-arena {
       border-radius: 20px;
       padding: 12px;
@@ -205,27 +226,89 @@
     }
     .arena-ocean { background: linear-gradient(180deg, #bae6fd 0%, #38bdf8 55%, #0284c7 100%); }
     .arena-dino { background: linear-gradient(180deg, #ecfccb 0%, #86efac 55%, #166534 100%); }
-    .arena-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .arena-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; }
     .fighter-box {
       flex: 1;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       border-radius: 16px;
-      padding: 8px 10px;
+      padding: 8px 8px;
       text-align: center;
       border: 2px solid #fff;
+      position: relative;
+      z-index: 2;
     }
-    .fighter-emoji { font-size: 3.1rem; line-height: 1.1; display: inline-block; transition: transform 0.2s ease; }
-    .attack-right { transform: translateX(18px) scale(1.15) !important; }
+    .fighter-box.boss-box {
+      border-color: #f59e0b;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.48);
+    }
+    .svg-stage-holder {
+      width: 96px;
+      height: 86px;
+      margin: 2px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+    .svg-stage-holder.boss-scale {
+      width: 108px;
+      height: 92px;
+    }
+    .cartoon-svg {
+      width: 100%;
+      height: 100%;
+      animation: svgBreathe 2.4s ease-in-out infinite;
+      transform-origin: center bottom;
+      overflow: visible;
+    }
+    .enemy-flip {
+      transform: scaleX(-1);
+    }
+    @keyframes svgBreathe {
+      0%, 100% { transform: translateY(0) scaleY(1) scaleX(1); }
+      50% { transform: translateY(-4px) scaleY(1.04) scaleX(0.98); }
+    }
+    .ring-spin {
+      animation: ringSpin 8s linear infinite;
+      transform-origin: 50px 50px;
+    }
+    @keyframes ringSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .attack-right { transform: translateX(22px) scale(1.12) !important; }
     .hit-shake { animation: hitShake 0.35s ease; }
     @keyframes hitShake {
       0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-7px); }
-      75% { transform: translateX(7px); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
     }
-    .hp-bar { height: 8px; background: #cbd5e1; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+
+    /* 技能光束／噴火／射水柱 SVG 特效層 */
+    .fx-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .beam-shot {
+      animation: beamBlast 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes beamBlast {
+      0% { opacity: 0; transform: translateX(-45px) scale(0.4); }
+      35% { opacity: 1; transform: translateX(10px) scale(1.1); }
+      80% { opacity: 1; transform: translateX(55px) scale(1.25); }
+      100% { opacity: 0; transform: translateX(65px) scale(0.8); }
+    }
+
+    .hp-text { font-size: 0.7rem; font-weight: 800; color: #334155; margin-top: 2px; }
+    .hp-bar { height: 8px; background: #cbd5e1; border-radius: 999px; overflow: hidden; margin-top: 3px; }
     .hp-fill-ally { height: 100%; width: 100%; background: #22c55e; transition: width 0.3s; }
     .hp-fill-enemy { height: 100%; width: 100%; background: #ef4444; transition: width 0.3s; }
-    .vs-badge { font-weight: 900; font-size: 1rem; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.4); }
+    .vs-badge { font-weight: 900; font-size: 0.95rem; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.45); z-index: 2; }
 
     .action-bar { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 6px; margin-top: 10px; }
     select.grade-select {
@@ -257,6 +340,8 @@
     .q-header { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
     .q-badge { background: #e0e7ff; color: #3730a3; font-size: 0.78rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
     .streak-badge { background: #ffedd5; color: #c2410c; font-size: 0.78rem; font-weight: 900; padding: 3px 9px; border-radius: 999px; }
+    .timer-bar { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
+    .timer-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444); transition: width 0.2s linear; }
     .q-box {
       background: #f8fafc;
       border: 2px dashed #cbd5e1;
@@ -326,11 +411,11 @@
     .f-chip.active { background: #0f172a; color: #fff; border-color: #0f172a; }
     .dex-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     @media (max-width: 400px) { .dex-list { grid-template-columns: repeat(2, 1fr); } }
-    .dex-card { border: 2px solid #cbd5e1; border-radius: 16px; padding: 9px 6px; text-align: center; position: relative; cursor: pointer; }
-    .dex-card.locked { opacity: 0.72; cursor: default; background: #f1f5f9 !important; }
-    .dex-card.locked .dex-icon { filter: brightness(0) opacity(0.26); }
-    .dex-icon { font-size: 2.2rem; line-height: 1.1; }
-    .dex-title { font-size: 0.82rem; font-weight: 900; margin-top: 3px; }
+    .dex-card { border: 2px solid #cbd5e1; border-radius: 16px; padding: 8px 5px; text-align: center; position: relative; cursor: pointer; }
+    .dex-card.locked { opacity: 0.76; cursor: default; background: #f1f5f9 !important; }
+    .dex-card.locked .dex-svg-box { filter: brightness(0) opacity(0.24); }
+    .dex-svg-box { width: 64px; height: 60px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+    .dex-title { font-size: 0.82rem; font-weight: 900; margin-top: 2px; }
     .dex-hint { font-size: 0.68rem; font-weight: 700; color: #475569; margin-top: 2px; }
     .active-tag {
       position: absolute;
@@ -342,7 +427,19 @@
       font-weight: 900;
       padding: 1px 5px;
       border-radius: 999px;
+      z-index: 2;
     }
+    .stage-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .stage-item {
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px;
+      background: #f8fafc;
+      text-align: left;
+      cursor: pointer;
+    }
+    .stage-item.locked { opacity: 0.55; cursor: not-allowed; }
+    .stage-item.current { border-color: #0284c7; background: #e0f2fe; }
     .input-field {
       width: 100%;
       padding: 10px 12px;
@@ -364,9 +461,9 @@
     <!-- 1. 帳號登入與建立大廳 -->
     <div id="loginScreen" class="card">
       <div class="hero-header">
-        <span class="ver-pill">Ver. 2.1</span>
-        <h1>⚔️ 數學小勇士・深海與恐龍戰鬥圖鑑</h1>
-        <p>獨立帳號密碼登入・逐級分班（K3 至 中六）・110 隻生物圖鑑</p>
+        <span class="ver-pill">Ver. 3.1</span>
+        <h1>👑 數學小勇士・卡通 SVG 闖關圖鑑</h1>
+        <p>動態 Q 版恐龍與海怪・噴火射水柱戰鬥・110 隻生物圖鑑</p>
       </div>
 
       <div id="accountList"></div>
@@ -376,7 +473,7 @@
       </button>
     </div>
 
-    <!-- 2. 主戰鬥遊戲畫面 -->
+    <!-- 2. 主闖關戰鬥畫面 -->
     <div id="gameScreen" style="display:none; flex-direction:column; gap:10px;">
       <div class="card">
         <div class="top-hud">
@@ -387,7 +484,7 @@
             <span class="stat-pill" id="hudCoins">🪙 0</span>
           </div>
           <div class="hud-group">
-            <span class="ver-pill">Ver. 2.1</span>
+            <span class="ver-pill">Ver. 3.1</span>
             <button type="button" id="soundBtn" class="btn btn-soft" style="padding:5px 9px; font-size:0.8rem;">🔊</button>
             <button type="button" id="logoutBtn" class="btn btn-amber" style="padding:5px 10px; font-size:0.8rem;">登出／切換</button>
           </div>
@@ -401,24 +498,32 @@
           <div class="xp-bar"><div id="hudXpFill" class="xp-fill"></div></div>
         </div>
 
-        <div id="battleArena" class="battle-arena arena-ocean" style="margin-top:10px;">
+        <div id="stageBar" class="stage-bar">
+          <span id="stageInfoText">🗺️ 第 1 關・珊瑚淺灘 (Wave 1/5)</span>
+          <button type="button" id="openStageMapBtn" class="btn btn-blue" style="padding:4px 9px; font-size:0.74rem;">選關卡</button>
+        </div>
+
+        <div id="battleArena" class="battle-arena arena-ocean" style="margin-top:8px;">
+          <div id="fxOverlay" class="fx-overlay"></div>
           <div class="arena-row">
             <div class="fighter-box">
-              <div style="font-size:0.74rem; font-weight:800; color:#0369a1;" id="allyLabel">出戰：小丑魚</div>
-              <div id="allyEmoji" class="fighter-emoji">🐠</div>
+              <div style="font-size:0.74rem; font-weight:800; color:#0369a1;" id="allyLabel">出戰：珊瑚小丑魚</div>
+              <div id="allySvgBox" class="svg-stage-holder"></div>
+              <div class="hp-text" id="allyHpText">HP 100/100</div>
               <div class="hp-bar"><div id="allyHp" class="hp-fill-ally"></div></div>
             </div>
 
             <div class="vs-badge">VS</div>
 
-            <div class="fighter-box">
-              <div style="font-size:0.74rem; font-weight:800; color:#b91c1c;" id="enemyLabel">關卡守護獸</div>
-              <div id="enemyEmoji" class="fighter-emoji">👾</div>
+            <div id="enemyBox" class="fighter-box">
+              <div style="font-size:0.74rem; font-weight:800; color:#b91c1c;" id="enemyLabel">關卡小怪</div>
+              <div id="enemySvgBox" class="svg-stage-holder"></div>
+              <div class="hp-text" id="enemyHpText">HP 80/80</div>
               <div class="hp-bar"><div id="enemyHp" class="hp-fill-enemy"></div></div>
             </div>
           </div>
           <div id="battleLog" style="text-align:center; font-size:0.8rem; font-weight:900; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,0.45); margin-top:6px;">
-            答啱數學題，指揮夥伴出招攻擊！
+            答啱數學題，指揮夥伴噴火／射水柱攻擊！
           </div>
         </div>
 
@@ -457,6 +562,7 @@
           <span class="q-badge" id="qTopic">題型</span>
           <span class="streak-badge" id="streakBadge">🔥 連對：0</span>
         </div>
+        <div class="timer-bar"><div id="timerFill" class="timer-fill"></div></div>
         <div class="q-box" id="qText">準備出題...</div>
         <div class="six-grid" id="sixChoices"></div>
         <div class="msg-box" id="msgBox"></div>
@@ -464,7 +570,18 @@
     </div>
   </div>
 
-  <!-- Modal 1: 密碼登入 -->
+  <!-- Modal: 關卡地圖 -->
+  <div id="stageModal" class="modal">
+    <div class="modal-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">🗺️ 闖關地圖（第 5 波為守關 Boss）</h3>
+        <button type="button" id="closeStageBtn" class="btn btn-soft" style="padding:5px 10px; font-size:0.82rem;">✕ 關閉</button>
+      </div>
+      <div id="stageGrid" class="stage-grid"></div>
+    </div>
+  </div>
+
+  <!-- Modal: 密碼登入 -->
   <div id="pwdModal" class="modal">
     <div class="modal-panel" style="max-width:380px;">
       <h3 style="margin:0 0 6px;" id="pwdModalTitle">🔐 輸入帳號密碼</h3>
@@ -478,7 +595,7 @@
     </div>
   </div>
 
-  <!-- Modal 2: 刪除帳號確認 -->
+  <!-- Modal: 刪除帳號確認 -->
   <div id="delAccModal" class="modal">
     <div class="modal-panel" style="max-width:380px;">
       <h3 style="margin:0 0 6px; color:#dc2626;">🗑️ 刪除帳號</h3>
@@ -492,7 +609,7 @@
     </div>
   </div>
 
-  <!-- Modal 3: 建立新帳號 -->
+  <!-- Modal: 建立新帳號 -->
   <div id="createAccModal" class="modal">
     <div class="modal-panel" style="max-width:420px;">
       <h3 style="margin:0 0 10px;">➕ 建立獨立帳號</h3>
@@ -548,11 +665,11 @@
     </div>
   </div>
 
-  <!-- Modal 4: 110 隻生物圖鑑 -->
+  <!-- Modal: 110 隻生物圖鑑 -->
   <div id="dexModal" class="modal">
     <div class="modal-panel">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="margin:0;">📖 生物圖鑑 (<span id="dexModalCount">0/110</span>)</h3>
+        <h3 style="margin:0;">📖 卡通生物圖鑑 (<span id="dexModalCount">0/110</span>)</h3>
         <button type="button" id="closeDexBtn" class="btn btn-soft" style="padding:5px 10px; font-size:0.82rem;">✕ 關閉</button>
       </div>
       <p style="margin:4px 0 6px; font-size:0.78rem; color:#64748b;">
@@ -574,12 +691,12 @@
     </div>
   </div>
 
-  <!-- Modal 5: 神秘孵化蛋 / 解鎖通知 -->
+  <!-- Modal: 神秘孵化蛋 / Boss 通關獎勵 -->
   <div id="eggModal" class="modal">
     <div class="modal-panel" style="max-width:390px; text-align:center;">
       <h3 style="margin:0 0 6px;" id="eggTitle">🥚 神秘孵化蛋</h3>
       <p style="margin:0 0 10px; font-size:0.84rem; color:#64748b;" id="eggSub">花費 50 金幣孵化一隻海洋或恐龍夥伴！</p>
-      <div id="eggResultIcon" style="font-size:4rem; margin:10px 0;">🥚</div>
+      <div id="eggResultSvg" style="width:110px; height:100px; margin:8px auto;"></div>
       <div id="eggResultName" style="font-size:1.1rem; font-weight:900;"></div>
       <div id="eggResultRarity" style="margin-top:4px;"></div>
       <div id="eggResultDesc" style="font-size:0.82rem; color:#475569; margin-top:6px;"></div>
@@ -600,154 +717,407 @@
     };
 
     const GRADE_LABELS = {
-      k3: "K3",
-      p1: "小一",
-      p2: "小二",
-      p3: "小三",
-      p4: "小四",
-      p5: "小五",
-      p6: "小六",
-      s1: "中一",
-      s2: "中二",
-      s3: "中三",
-      s4: "中四",
-      s5: "中五",
-      s6: "中六"
+      k3: "K3", p1: "小一", p2: "小二", p3: "小三", p4: "小四", p5: "小五", p6: "小六",
+      s1: "中一", s2: "中二", s3: "中三", s4: "中四", s5: "中五", s6: "中六"
     };
-
     const GRADE_ORDER = ["k3", "p1", "p2", "p3", "p4", "p5", "p6", "s1", "s2", "s3", "s4", "s5", "s6"];
 
-    const CREATURES = [
-      { id: "o01", cat: "ocean", rar: "common", lv: 1, emoji: "🫧", name: "海泡精靈" },
-      { id: "o02", cat: "ocean", rar: "common", lv: 1, emoji: "🐚", name: "粉貝殼" },
-      { id: "o03", cat: "ocean", rar: "common", lv: 1, emoji: "⭐", name: "沙灘海星" },
-      { id: "o04", cat: "ocean", rar: "common", lv: 2, emoji: "🐠", name: "珊瑚小丑魚" },
-      { id: "o05", cat: "ocean", rar: "common", lv: 2, emoji: "🐟", name: "銀鱗小魚" },
-      { id: "o06", cat: "ocean", rar: "common", lv: 2, emoji: "🦀", name: "紅殼小蟹" },
-      { id: "o07", cat: "ocean", rar: "common", lv: 2, emoji: "🦐", name: "水晶小蝦" },
-      { id: "o08", cat: "ocean", rar: "common", lv: 2, emoji: "🐌", name: "海螺寶寶" },
-      { id: "o09", cat: "ocean", rar: "common", lv: 2, emoji: "🪱", name: "沙蟲夥伴" },
-      { id: "o10", cat: "ocean", rar: "common", lv: 2, emoji: "🪼", name: "透明水母" },
-      { id: "o11", cat: "ocean", rar: "common", lv: 2, emoji: "🪨", name: "礁石寄居蟹" },
-      { id: "o12", cat: "ocean", rar: "common", lv: 2, emoji: "🌿", name: "海草精靈" },
-
-      { id: "o13", cat: "ocean", rar: "uncommon", lv: 3, emoji: "🐡", name: "氣球河豚" },
-      { id: "o14", cat: "ocean", rar: "uncommon", lv: 3, emoji: "🐢", name: "綠海龜" },
-      { id: "o15", cat: "ocean", rar: "uncommon", lv: 3, emoji: "🦞", name: "大鉗龍蝦" },
-      { id: "o16", cat: "ocean", rar: "uncommon", lv: 3, emoji: "🦑", name: "飛天魷魚" },
-      { id: "o17", cat: "ocean", rar: "uncommon", lv: 4, emoji: "🐡", name: "刺刺河豚" },
-      { id: "o18", cat: "ocean", rar: "uncommon", lv: 4, emoji: "🐠", name: "藍吊魚" },
-      { id: "o19", cat: "ocean", rar: "uncommon", lv: 4, emoji: "🐟", name: "金槍魚" },
-      { id: "o20", cat: "ocean", rar: "uncommon", lv: 4, emoji: "🦀", name: "帝王蟹" },
-      { id: "o21", cat: "ocean", rar: "uncommon", lv: 4, emoji: "🐚", name: "珍珠扇貝" },
-      { id: "o22", cat: "ocean", rar: "uncommon", lv: 4, emoji: "🌊", name: "浪花精靈" },
-      { id: "o23", cat: "ocean", rar: "uncommon", lv: 4, emoji: "🪼", name: "紫光水母" },
-      { id: "o24", cat: "ocean", rar: "uncommon", lv: 4, emoji: "🐢", name: "玳瑁海龜" },
-
-      { id: "o25", cat: "ocean", rar: "rare", lv: 5, emoji: "🐙", name: "深海八爪魚" },
-      { id: "o26", cat: "ocean", rar: "rare", lv: 5, emoji: "🐬", name: "跳躍海豚" },
-      { id: "o27", cat: "ocean", rar: "rare", lv: 5, emoji: "🦭", name: "極地海豹" },
-      { id: "o28", cat: "ocean", rar: "rare", lv: 5, emoji: "🐧", name: "帝企鵝" },
-      { id: "o29", cat: "ocean", rar: "rare", lv: 6, emoji: "🦈", name: "礁鯊戰士" },
-      { id: "o30", cat: "ocean", rar: "rare", lv: 6, emoji: "🐟", name: "劍旗魚" },
-      { id: "o31", cat: "ocean", rar: "rare", lv: 6, emoji: "🐙", name: "章魚博士" },
-      { id: "o32", cat: "ocean", rar: "rare", lv: 6, emoji: "🐬", name: "粉紅海豚" },
-      { id: "o33", cat: "ocean", rar: "rare", lv: 6, emoji: "🦭", name: "海獅大力士" },
-      { id: "o34", cat: "ocean", rar: "rare", lv: 6, emoji: "🦐", name: "螳螂蝦拳手" },
-      { id: "o35", cat: "ocean", rar: "rare", lv: 6, emoji: "🪼", name: "電光水母" },
-      { id: "o36", cat: "ocean", rar: "rare", lv: 6, emoji: "🌊", name: "旋渦海靈" },
-
-      { id: "o37", cat: "ocean", rar: "epic", lv: 7, emoji: "🦈", name: "深藍大白鯊" },
-      { id: "o38", cat: "ocean", rar: "epic", lv: 7, emoji: "🐋", name: "座頭鯨" },
-      { id: "o39", cat: "ocean", rar: "epic", lv: 7, emoji: "🦑", name: "大王魷魚" },
-      { id: "o40", cat: "ocean", rar: "epic", lv: 7, emoji: "🐬", name: "虎鯨首領" },
-      { id: "o41", cat: "ocean", rar: "epic", lv: 8, emoji: "🦈", name: "雙髻鯊" },
-      { id: "o42", cat: "ocean", rar: "epic", lv: 8, emoji: "🐙", name: "深淵克拉肯" },
-      { id: "o43", cat: "ocean", rar: "epic", lv: 8, emoji: "🐋", name: "灰鯨旅者" },
-      { id: "o44", cat: "ocean", rar: "epic", lv: 8, emoji: "🐟", name: "皇帶魚" },
-      { id: "o45", cat: "ocean", rar: "epic", lv: 8, emoji: "🐢", name: "棱皮巨龜" },
-      { id: "o46", cat: "ocean", rar: "epic", lv: 8, emoji: "🌊", name: "海嘯守護者" },
-
-      { id: "o47", cat: "ocean", rar: "legendary", lv: 9, emoji: "🐋", name: "傳說藍鯨王" },
-      { id: "o48", cat: "ocean", rar: "legendary", lv: 9, emoji: "🦈", name: "巨齒鯊傳說" },
-      { id: "o49", cat: "ocean", rar: "legendary", lv: 10, emoji: "🐉", name: "深海青龍" },
-      { id: "o50", cat: "ocean", rar: "legendary", lv: 10, emoji: "🧜", name: "海洋潮汐神" },
-      { id: "o51", cat: "ocean", rar: "legendary", lv: 11, emoji: "🌊", name: "星海利維坦" },
-      { id: "o52", cat: "ocean", rar: "legendary", lv: 11, emoji: "👑", name: "珊瑚海皇" },
-      { id: "o53", cat: "ocean", rar: "legendary", lv: 12, emoji: "✨", name: "極光海龍獸" },
-      { id: "o54", cat: "ocean", rar: "legendary", lv: 12, emoji: "🐳", name: "萬象鯨尊" },
-      { id: "o55", cat: "ocean", rar: "legendary", lv: 13, emoji: "🔱", name: "深淵海神王" },
-      { id: "o56", cat: "ocean", rar: "legendary", lv: 14, emoji: "🌌", name: "銀河海皇龍" },
-
-      { id: "d01", cat: "dino", rar: "common", lv: 1, emoji: "🥚", name: "恐龍化石蛋" },
-      { id: "d02", cat: "dino", rar: "common", lv: 1, emoji: "🐣", name: "破殼幼龍" },
-      { id: "d03", cat: "dino", rar: "common", lv: 2, emoji: "🦎", name: "美頜小龍" },
-      { id: "d04", cat: "dino", rar: "common", lv: 2, emoji: "🐦", name: "始祖鳥幼雛" },
-      { id: "d05", cat: "dino", rar: "common", lv: 2, emoji: "🦕", name: "小長頸龍" },
-      { id: "d06", cat: "dino", rar: "common", lv: 2, emoji: "🌿", name: "叢林食草龍" },
-      { id: "d07", cat: "dino", rar: "common", lv: 2, emoji: "🪨", name: "岩盾小龍" },
-      { id: "d08", cat: "dino", rar: "common", lv: 2, emoji: "🐾", name: "奔跑小迅龍" },
-      { id: "d09", cat: "dino", rar: "common", lv: 2, emoji: "🌱", name: "嫩芽小恐龍" },
-      { id: "d10", cat: "dino", rar: "common", lv: 2, emoji: "🐢", name: "古龜龍" },
-      { id: "d11", cat: "dino", rar: "common", lv: 2, emoji: "🐊", name: "河畔鱷龍" },
-
-      { id: "d12", cat: "dino", rar: "uncommon", lv: 3, emoji: "🐢", name: "鐵甲三角龍" },
-      { id: "d13", cat: "dino", rar: "uncommon", lv: 3, emoji: "🦕", name: "背板劍龍" },
-      { id: "d14", cat: "dino", rar: "uncommon", lv: 3, emoji: "🦅", name: "風翼龍" },
-      { id: "d15", cat: "dino", rar: "uncommon", lv: 3, emoji: "🦎", name: "冠飾副櫛龍" },
-      { id: "d16", cat: "dino", rar: "uncommon", lv: 4, emoji: "🦕", name: "梁龍旅者" },
-      { id: "d17", cat: "dino", rar: "uncommon", lv: 4, emoji: "🐢", name: "厚頭龍" },
-      { id: "d18", cat: "dino", rar: "uncommon", lv: 4, emoji: "🐊", name: "森林鱷龍" },
-      { id: "d19", cat: "dino", rar: "uncommon", lv: 4, emoji: "🦅", name: "無齒翼龍" },
-      { id: "d20", cat: "dino", rar: "uncommon", lv: 4, emoji: "🌿", name: "巨葉草食龍" },
-      { id: "d21", cat: "dino", rar: "uncommon", lv: 4, emoji: "🦎", name: "雙冠龍" },
-      { id: "d22", cat: "dino", rar: "uncommon", lv: 4, emoji: "🐾", name: "疾風伶盜龍" },
-
-      { id: "d23", cat: "dino", rar: "rare", lv: 5, emoji: "🦕", name: "長頸腕龍" },
-      { id: "d24", cat: "dino", rar: "rare", lv: 5, emoji: "🐢", name: "重甲甲龍" },
-      { id: "d25", cat: "dino", rar: "rare", lv: 5, emoji: "🦅", name: "巨翼風神翼龍" },
-      { id: "d26", cat: "dino", rar: "rare", lv: 5, emoji: "🐊", name: "沼澤帝鱷" },
-      { id: "d27", cat: "dino", rar: "rare", lv: 6, emoji: "🦖", name: "異特龍" },
-      { id: "d28", cat: "dino", rar: "rare", lv: 6, emoji: "🦕", name: "阿根廷龍" },
-      { id: "d29", cat: "dino", rar: "rare", lv: 6, emoji: "🦎", name: "牛角食肉龍" },
-      { id: "d30", cat: "dino", rar: "rare", lv: 6, emoji: "🐢", name: "尖刺甲龍" },
-      { id: "d31", cat: "dino", rar: "rare", lv: 6, emoji: "🦅", name: "滑翔翼手龍" },
-      { id: "d32", cat: "dino", rar: "rare", lv: 6, emoji: "🐊", name: "巨齒滄龍" },
-      { id: "d33", cat: "dino", rar: "rare", lv: 6, emoji: "🌋", name: "火山岩龍" },
-
-      { id: "d34", cat: "dino", rar: "epic", lv: 7, emoji: "🦖", name: "霸王暴龍" },
-      { id: "d35", cat: "dino", rar: "epic", lv: 7, emoji: "🐊", name: "背帆棘背龍" },
-      { id: "d36", cat: "dino", rar: "epic", lv: 7, emoji: "🦕", name: "震龍巨獸" },
-      { id: "d37", cat: "dino", rar: "epic", lv: 7, emoji: "🐢", name: "王冠三角龍" },
-      { id: "d38", cat: "dino", rar: "epic", lv: 8, emoji: "🦖", name: "南方巨獸龍" },
-      { id: "d39", cat: "dino", rar: "epic", lv: 8, emoji: "🦅", name: "雷電翼龍" },
-      { id: "d40", cat: "dino", rar: "epic", lv: 8, emoji: "🐊", name: "深海霸王滄龍" },
-      { id: "d41", cat: "dino", rar: "epic", lv: 8, emoji: "🌋", name: "烈焰暴龍" },
-      { id: "d42", cat: "dino", rar: "epic", lv: 8, emoji: "🦕", name: "遠古泰坦龍" },
-      { id: "d43", cat: "dino", rar: "epic", lv: 8, emoji: "🦎", name: "幻影迅猛龍" },
-
-      { id: "d44", cat: "dino", rar: "legendary", lv: 9, emoji: "🌋", name: "熔岩暴龍皇" },
-      { id: "d45", cat: "dino", rar: "legendary", lv: 9, emoji: "👑", name: "黃金泰坦巨龍" },
-      { id: "d46", cat: "dino", rar: "legendary", lv: 10, emoji: "🦖", name: "帝王暴龍神" },
-      { id: "d47", cat: "dino", rar: "legendary", lv: 10, emoji: "🐉", name: "遠古始祖龍王" },
-      { id: "d48", cat: "dino", rar: "legendary", lv: 11, emoji: "⚡", name: "雷霆龍皇" },
-      { id: "d49", cat: "dino", rar: "legendary", lv: 11, emoji: "🔥", name: "赤炎恐龍帝" },
-      { id: "d50", cat: "dino", rar: "legendary", lv: 12, emoji: "🦕", name: "星辰腕龍尊" },
-      { id: "d51", cat: "dino", rar: "legendary", lv: 12, emoji: "🦅", name: "天空龍神" },
-      { id: "d52", cat: "dino", rar: "legendary", lv: 13, emoji: "💎", name: "水晶龍王" },
-      { id: "d53", cat: "dino", rar: "legendary", lv: 14, emoji: "🌟", name: "創世恐龍神" },
-      { id: "d54", cat: "dino", rar: "legendary", lv: 15, emoji: "👑", name: "終極龍族霸主" }
+    // 闖關關卡設定（含對應卡通 Boss 外型 ID）
+    const STAGES = [
+      { id: 1, name: "珊瑚淺灘", bossName: "深淵海魔皇", bossCreatureId: "o42", mobCreatureId: "o13", rewardCoins: 40, rewardXp: 35 },
+      { id: 2, name: "侏羅紀叢林", bossName: "暴龍霸主", bossCreatureId: "d34", mobCreatureId: "d08", rewardCoins: 55, rewardXp: 45 },
+      { id: 3, name: "極光冰海", bossName: "巨齒鯊王", bossCreatureId: "o48", mobCreatureId: "o29", rewardCoins: 70, rewardXp: 55 },
+      { id: 4, name: "熔岩火山口", bossName: "熔岩古龍皇", bossCreatureId: "d44", mobCreatureId: "d33", rewardCoins: 90, rewardXp: 70 },
+      { id: 5, name: "星海神殿", bossName: "銀河海皇龍", bossCreatureId: "o56", mobCreatureId: "o49", rewardCoins: 120, rewardXp: 90 }
     ];
 
-    const ENEMIES = ["👾", "🤖", "🛸", "👻", "🎃", "🐉", "🦖", "🦈"];
+    // 110 隻生物資料（配備專屬卡通外觀 body 與色系 hue）
+    const CREATURES = [
+      { id: "o01", cat: "ocean", rar: "common", lv: 1, body: "jelly", hue: 195, name: "海泡精靈" },
+      { id: "o02", cat: "ocean", rar: "common", lv: 1, body: "shell", hue: 330, name: "粉貝殼" },
+      { id: "o03", cat: "ocean", rar: "common", lv: 1, body: "star", hue: 38, name: "沙灘海星" },
+      { id: "o04", cat: "ocean", rar: "common", lv: 2, body: "fish", hue: 22, name: "珊瑚小丑魚" },
+      { id: "o05", cat: "ocean", rar: "common", lv: 2, body: "fish", hue: 205, name: "銀鱗小魚" },
+      { id: "o06", cat: "ocean", rar: "common", lv: 2, body: "crab", hue: 5, name: "紅殼小蟹" },
+      { id: "o07", cat: "ocean", rar: "common", lv: 2, body: "crab", hue: 345, name: "水晶小蝦" },
+      { id: "o08", cat: "ocean", rar: "common", lv: 2, body: "shell", hue: 28, name: "海螺寶寶" },
+      { id: "o09", cat: "ocean", rar: "common", lv: 2, body: "fish", hue: 150, name: "沙蟲夥伴" },
+      { id: "o10", cat: "ocean", rar: "common", lv: 2, body: "jelly", hue: 215, name: "透明水母" },
+      { id: "o11", cat: "ocean", rar: "common", lv: 2, body: "crab", hue: 25, name: "礁石寄居蟹" },
+      { id: "o12", cat: "ocean", rar: "common", lv: 2, body: "jelly", hue: 135, name: "海草精靈" },
+
+      { id: "o13", cat: "ocean", rar: "uncommon", lv: 3, body: "puffer", hue: 44, name: "氣球河豚" },
+      { id: "o14", cat: "ocean", rar: "uncommon", lv: 3, body: "turtle", hue: 140, name: "綠海龜" },
+      { id: "o15", cat: "ocean", rar: "uncommon", lv: 3, body: "crab", hue: 12, name: "大鉗龍蝦" },
+      { id: "o16", cat: "ocean", rar: "uncommon", lv: 3, body: "octo", hue: 290, name: "飛天魷魚" },
+      { id: "o17", cat: "ocean", rar: "uncommon", lv: 4, body: "puffer", hue: 30, name: "刺刺河豚" },
+      { id: "o18", cat: "ocean", rar: "uncommon", lv: 4, body: "fish", hue: 210, name: "藍吊魚" },
+      { id: "o19", cat: "ocean", rar: "uncommon", lv: 4, body: "dolphin", hue: 200, name: "金槍魚" },
+      { id: "o20", cat: "ocean", rar: "uncommon", lv: 4, body: "crab", hue: 355, name: "帝王蟹" },
+      { id: "o21", cat: "ocean", rar: "uncommon", lv: 4, body: "shell", hue: 275, name: "珍珠扇貝" },
+      { id: "o22", cat: "ocean", rar: "uncommon", lv: 4, body: "jelly", hue: 185, name: "浪花精靈" },
+      { id: "o23", cat: "ocean", rar: "uncommon", lv: 4, body: "jelly", hue: 268, name: "紫光水母" },
+      { id: "o24", cat: "ocean", rar: "uncommon", lv: 4, body: "turtle", hue: 165, name: "玳瑁海龜" },
+
+      { id: "o25", cat: "ocean", rar: "rare", lv: 5, body: "octo", hue: 325, name: "深海八爪魚" },
+      { id: "o26", cat: "ocean", rar: "rare", lv: 5, body: "dolphin", hue: 198, name: "跳躍海豚" },
+      { id: "o27", cat: "ocean", rar: "rare", lv: 5, body: "dolphin", hue: 180, name: "極地海豹" },
+      { id: "o28", cat: "ocean", rar: "rare", lv: 5, body: "turtle", hue: 220, name: "帝企鵝" },
+      { id: "o29", cat: "ocean", rar: "rare", lv: 6, body: "shark", hue: 208, name: "礁鯊戰士" },
+      { id: "o30", cat: "ocean", rar: "rare", lv: 6, body: "dolphin", hue: 225, name: "劍旗魚" },
+      { id: "o31", cat: "ocean", rar: "rare", lv: 6, body: "octo", hue: 255, name: "章魚博士" },
+      { id: "o32", cat: "ocean", rar: "rare", lv: 6, body: "dolphin", hue: 332, name: "粉紅海豚" },
+      { id: "o33", cat: "ocean", rar: "rare", lv: 6, body: "dolphin", hue: 32, name: "海獅大力士" },
+      { id: "o34", cat: "ocean", rar: "rare", lv: 6, body: "crab", hue: 160, name: "螳螂蝦拳手" },
+      { id: "o35", cat: "ocean", rar: "rare", lv: 6, body: "jelly", hue: 52, name: "電光水母" },
+      { id: "o36", cat: "ocean", rar: "rare", lv: 6, body: "octo", hue: 190, name: "旋渦海靈" },
+
+      { id: "o37", cat: "ocean", rar: "epic", lv: 7, body: "shark", hue: 215, name: "深藍大白鯊" },
+      { id: "o38", cat: "ocean", rar: "epic", lv: 7, body: "whale", hue: 222, name: "座頭鯨" },
+      { id: "o39", cat: "ocean", rar: "epic", lv: 7, body: "octo", hue: 350, name: "大王魷魚" },
+      { id: "o40", cat: "ocean", rar: "epic", lv: 7, body: "whale", hue: 240, name: "虎鯨首領" },
+      { id: "o41", cat: "ocean", rar: "epic", lv: 8, body: "shark", hue: 265, name: "雙髻鯊" },
+      { id: "o42", cat: "ocean", rar: "epic", lv: 8, body: "octo", hue: 280, name: "深淵克拉肯" },
+      { id: "o43", cat: "ocean", rar: "epic", lv: 8, body: "whale", hue: 195, name: "灰鯨旅者" },
+      { id: "o44", cat: "ocean", rar: "epic", lv: 8, body: "seadragon", hue: 175, name: "皇帶魚" },
+      { id: "o45", cat: "ocean", rar: "epic", lv: 8, body: "turtle", hue: 250, name: "棱皮巨龜" },
+      { id: "o46", cat: "ocean", rar: "epic", lv: 8, body: "seadragon", hue: 205, name: "海嘯守護者" },
+
+      { id: "o47", cat: "ocean", rar: "legendary", lv: 9, body: "whale", hue: 205, name: "傳說藍鯨王" },
+      { id: "o48", cat: "ocean", rar: "legendary", lv: 9, body: "shark", hue: 18, name: "巨齒鯊傳說" },
+      { id: "o49", cat: "ocean", rar: "legendary", lv: 10, body: "seadragon", hue: 162, name: "深海青龍" },
+      { id: "o50", cat: "ocean", rar: "legendary", lv: 10, body: "seadragon", hue: 195, name: "海洋潮汐神" },
+      { id: "o51", cat: "ocean", rar: "legendary", lv: 11, body: "whale", hue: 260, name: "星海利維坦" },
+      { id: "o52", cat: "ocean", rar: "legendary", lv: 11, body: "seadragon", hue: 340, name: "珊瑚海皇" },
+      { id: "o53", cat: "ocean", rar: "legendary", lv: 12, body: "seadragon", hue: 145, name: "極光海龍獸" },
+      { id: "o54", cat: "ocean", rar: "legendary", lv: 12, body: "whale", hue: 42, name: "萬象鯨尊" },
+      { id: "o55", cat: "ocean", rar: "legendary", lv: 13, body: "seadragon", hue: 215, name: "深淵海神王" },
+      { id: "o56", cat: "ocean", rar: "legendary", lv: 14, body: "seadragon", hue: 278, name: "銀河海皇龍" },
+
+      { id: "d01", cat: "dino", rar: "common", lv: 1, body: "egg", hue: 45, name: "恐龍化石蛋" },
+      { id: "d02", cat: "dino", rar: "common", lv: 1, body: "babydino", hue: 95, name: "破殼幼龍" },
+      { id: "d03", cat: "dino", rar: "common", lv: 2, body: "babydino", hue: 120, name: "美頜小龍" },
+      { id: "d04", cat: "dino", rar: "common", lv: 2, body: "ptero", hue: 35, name: "始祖鳥幼雛" },
+      { id: "d05", cat: "dino", rar: "common", lv: 2, body: "brachio", hue: 150, name: "小長頸龍" },
+      { id: "d06", cat: "dino", rar: "common", lv: 2, body: "brachio", hue: 85, name: "叢林食草龍" },
+      { id: "d07", cat: "dino", rar: "common", lv: 2, body: "ankylo", hue: 28, name: "岩盾小龍" },
+      { id: "d08", cat: "dino", rar: "common", lv: 2, body: "raptor", hue: 15, name: "奔跑小迅龍" },
+      { id: "d09", cat: "dino", rar: "common", lv: 2, body: "babydino", hue: 110, name: "嫩芽小恐龍" },
+      { id: "d10", cat: "dino", rar: "common", lv: 2, body: "ankylo", hue: 165, name: "古龜龍" },
+      { id: "d11", cat: "dino", rar: "common", lv: 2, body: "raptor", hue: 140, name: "河畔鱷龍" },
+
+      { id: "d12", cat: "dino", rar: "uncommon", lv: 3, body: "tricera", hue: 32, name: "鐵甲三角龍" },
+      { id: "d13", cat: "dino", rar: "uncommon", lv: 3, body: "stego", hue: 130, name: "背板劍龍" },
+      { id: "d14", cat: "dino", rar: "uncommon", lv: 3, body: "ptero", hue: 195, name: "風翼龍" },
+      { id: "d15", cat: "dino", rar: "uncommon", lv: 3, body: "tricera", hue: 175, name: "冠飾副櫛龍" },
+      { id: "d16", cat: "dino", rar: "uncommon", lv: 4, body: "brachio", hue: 190, name: "梁龍旅者" },
+      { id: "d17", cat: "dino", rar: "uncommon", lv: 4, body: "tricera", hue: 18, name: "厚頭龍" },
+      { id: "d18", cat: "dino", rar: "uncommon", lv: 4, body: "raptor", hue: 125, name: "森林鱷龍" },
+      { id: "d19", cat: "dino", rar: "uncommon", lv: 4, body: "ptero", hue: 215, name: "無齒翼龍" },
+      { id: "d20", cat: "dino", rar: "uncommon", lv: 4, body: "brachio", hue: 100, name: "巨葉草食龍" },
+      { id: "d21", cat: "dino", rar: "uncommon", lv: 4, body: "raptor", hue: 285, name: "雙冠龍" },
+      { id: "d22", cat: "dino", rar: "uncommon", lv: 4, body: "raptor", hue: 48, name: "疾風伶盜龍" },
+
+      { id: "d23", cat: "dino", rar: "rare", lv: 5, body: "brachio", hue: 205, name: "長頸腕龍" },
+      { id: "d24", cat: "dino", rar: "rare", lv: 5, body: "ankylo", hue: 24, name: "重甲甲龍" },
+      { id: "d25", cat: "dino", rar: "rare", lv: 5, body: "ptero", hue: 255, name: "巨翼風神翼龍" },
+      { id: "d26", cat: "dino", rar: "rare", lv: 5, body: "rex", hue: 155, name: "沼澤帝鱷" },
+      { id: "d27", cat: "dino", rar: "rare", lv: 6, body: "rex", hue: 12, name: "異特龍" },
+      { id: "d28", cat: "dino", rar: "rare", lv: 6, body: "brachio", hue: 170, name: "阿根廷龍" },
+      { id: "d29", cat: "dino", rar: "rare", lv: 6, body: "tricera", hue: 350, name: "牛角食肉龍" },
+      { id: "d30", cat: "dino", rar: "rare", lv: 6, body: "ankylo", hue: 42, name: "尖刺甲龍" },
+      { id: "d31", cat: "dino", rar: "rare", lv: 6, body: "ptero", hue: 185, name: "滑翔翼手龍" },
+      { id: "d32", cat: "dino", rar: "rare", lv: 6, body: "rex", hue: 200, name: "巨齒滄龍" },
+      { id: "d33", cat: "dino", rar: "rare", lv: 6, body: "ankylo", hue: 8, name: "火山岩龍" },
+
+      { id: "d34", cat: "dino", rar: "epic", lv: 7, body: "rex", hue: 4, name: "霸王暴龍" },
+      { id: "d35", cat: "dino", rar: "epic", lv: 7, body: "stego", hue: 345, name: "背帆棘背龍" },
+      { id: "d36", cat: "dino", rar: "epic", lv: 7, body: "brachio", hue: 268, name: "震龍巨獸" },
+      { id: "d37", cat: "dino", rar: "epic", lv: 7, body: "tricera", hue: 45, name: "王冠三角龍" },
+      { id: "d38", cat: "dino", rar: "epic", lv: 8, body: "rex", hue: 275, name: "南方巨獸龍" },
+      { id: "d39", cat: "dino", rar: "epic", lv: 8, body: "ptero", hue: 50, name: "雷電翼龍" },
+      { id: "d40", cat: "dino", rar: "epic", lv: 8, body: "rex", hue: 212, name: "深海霸王滄龍" },
+      { id: "d41", cat: "dino", rar: "epic", lv: 8, body: "rex", hue: 16, name: "烈焰暴龍" },
+      { id: "d42", cat: "dino", rar: "epic", lv: 8, body: "brachio", hue: 35, name: "遠古泰坦龍" },
+      { id: "d43", cat: "dino", rar: "epic", lv: 8, body: "raptor", hue: 295, name: "幻影迅猛龍" },
+
+      { id: "d44", cat: "dino", rar: "legendary", lv: 9, body: "rex", hue: 10, name: "熔岩暴龍皇" },
+      { id: "d45", cat: "dino", rar: "legendary", lv: 9, body: "brachio", hue: 44, name: "黃金泰坦巨龍" },
+      { id: "d46", cat: "dino", rar: "legendary", lv: 10, body: "rex", hue: 352, name: "帝王暴龍神" },
+      { id: "d47", cat: "dino", rar: "legendary", lv: 10, body: "dragonking", hue: 135, name: "遠古始祖龍王" },
+      { id: "d48", cat: "dino", rar: "legendary", lv: 11, body: "dragonking", hue: 52, name: "雷霆龍皇" },
+      { id: "d49", cat: "dino", rar: "legendary", lv: 11, body: "dragonking", hue: 8, name: "赤炎恐龍帝" },
+      { id: "d50", cat: "dino", rar: "legendary", lv: 12, body: "brachio", hue: 235, name: "星辰腕龍尊" },
+      { id: "d51", cat: "dino", rar: "legendary", lv: 12, body: "ptero", hue: 192, name: "天空龍神" },
+      { id: "d52", cat: "dino", rar: "legendary", lv: 13, body: "dragonking", hue: 195, name: "水晶龍王" },
+      { id: "d53", cat: "dino", rar: "legendary", lv: 14, body: "dragonking", hue: 280, name: "創世恐龍神" },
+      { id: "d54", cat: "dino", rar: "legendary", lv: 15, body: "dragonking", hue: 40, name: "終極龍族霸主" }
+    ];
+
+    // 程序化動態 Q 版卡通 SVG 生成器（帶眼神、腮紅、漸層、光環、王冠）
+    function renderCartoonSVG(creature, flip = false) {
+      const h = creature.hue || 200;
+      const cMain = `hsl(${h}, 85%, 54%)`;
+      const cLight = `hsl(${h}, 92%, 76%)`;
+      const cDark = `hsl(${h}, 82%, 34%)`;
+      const cAccent = `hsl(${(h + 45) % 360}, 92%, 58%)`;
+      const gid = `g_${creature.id}_${flip ? "e" : "a"}_${Math.floor(Math.random() * 9999)}`;
+
+      const isEpicOrLeg = creature.rar === "epic" || creature.rar === "legendary";
+      const isLeg = creature.rar === "legendary";
+
+      const auraSvg = isEpicOrLeg ? `
+        <g class="ring-spin">
+          <circle cx="50" cy="52" r="42" fill="none" stroke="${isLeg ? "#fbbf24" : "#c084fc"}" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.85"/>
+          <circle cx="50" cy="10" r="3" fill="${isLeg ? "#f59e0b" : "#a855f7"}"/>
+          <circle cx="50" cy="94" r="3" fill="${isLeg ? "#f59e0b" : "#a855f7"}"/>
+        </g>` : "";
+
+      const crownSvg = isLeg ? `
+        <polygon points="36,18 42,8 50,16 58,8 64,18" fill="#fbbf24" stroke="#b45309" stroke-width="1.8" stroke-linejoin="round"/>
+        <circle cx="50" cy="14" r="2" fill="#ef4444"/>` : "";
+
+      // Q版閃亮卡通大眼睛與可愛嘴巴
+      const cuteFace = (ex, ey, mouth = true) => `
+        <ellipse cx="${ex - 6}" cy="${ey + 4}" rx="3.2" ry="1.8" fill="#fb7185" opacity="0.65"/>
+        <ellipse cx="${ex + 12}" cy="${ey + 4}" rx="3.2" ry="1.8" fill="#fb7185" opacity="0.65"/>
+        <circle cx="${ex}" cy="${ey}" r="4.6" fill="#0f172a"/>
+        <circle cx="${ex - 1.4}" cy="${ey - 1.5}" r="1.7" fill="#ffffff"/>
+        <circle cx="${ex + 1.4}" cy="${ey + 1.3}" r="0.8" fill="#ffffff"/>
+        <circle cx="${ex + 9}" cy="${ey}" r="4.2" fill="#0f172a"/>
+        <circle cx="${ex + 7.8}" cy="${ey - 1.4}" r="1.5" fill="#ffffff"/>
+        ${mouth ? `<path d="M ${ex + 1} ${ey + 6} Q ${ex + 4.5} ${ey + 9.5} ${ex + 8} ${ey + 6}" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>` : ""}
+      `;
+
+      let bodySvg = "";
+      switch (creature.body) {
+        case "fish":
+          bodySvg = `
+            <polygon points="14,52 32,38 32,66" fill="${cAccent}" stroke="${cDark}" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M 44 32 Q 54 18 64 32 Z" fill="${cAccent}" stroke="${cDark}" stroke-width="2.2"/>
+            <ellipse cx="55" cy="52" rx="28" ry="21" fill="url(#${gid})" stroke="${cDark}" stroke-width="2.8"/>
+            <path d="M 46 33 Q 50 52 46 71" fill="none" stroke="#ffffff" stroke-width="5" opacity="0.75"/>
+            <path d="M 59 34 Q 63 52 59 70" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.65"/>
+            ${cuteFace(64, 49)}
+          `;
+          break;
+        case "puffer":
+          bodySvg = `
+            <polygon points="50,20 46,29 54,29" fill="${cAccent}" stroke="${cDark}" stroke-width="2"/>
+            <polygon points="50,84 46,75 54,75" fill="${cAccent}" stroke="${cDark}" stroke-width="2"/>
+            <polygon points="18,52 27,48 27,56" fill="${cAccent}" stroke="${cDark}" stroke-width="2"/>
+            <polygon points="82,52 73,48 73,56" fill="${cAccent}" stroke="${cDark}" stroke-width="2"/>
+            <circle cx="50" cy="52" r="24" fill="url(#${gid})" stroke="${cDark}" stroke-width="2.8"/>
+            <ellipse cx="52" cy="59" rx="16" ry="11" fill="#fef9c3" opacity="0.85"/>
+            ${cuteFace(52, 47)}
+          `;
+          break;
+        case "turtle":
+          bodySvg = `
+            <ellipse cx="32" cy="68" rx="9" ry="5" fill="${cLight}" stroke="${cDark}" stroke-width="2.2"/>
+            <ellipse cx="66" cy="68" rx="9" ry="5" fill="${cLight}" stroke="${cDark}" stroke-width="2.2"/>
+            <circle cx="77" cy="52" r="11" fill="${cLight}" stroke="${cDark}" stroke-width="2.5"/>
+            <path d="M 22 58 C 22 30, 72 30, 72 58 Z" fill="url(#${gid})" stroke="${cDark}" stroke-width="2.8"/>
+            <path d="M 35 42 L 47 36 L 59 42 L 55 53 L 39 53 Z" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.65"/>
+            ${cuteFace(73, 49)}
+          `;
+          break;
+        case "octo":
+          bodySvg = `
+            <path d="M 28 64 Q 24 80 32 82 Q 38 74 42 82 Q 48 74 52 82 Q 58 74 64 82 Q 72 78 68 64" fill="${cMain}" stroke="${cDark}" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M 27 54 C 24 24, 76 24, 73 54 C 73 66, 27 66, 27 54 Z" fill="url(#${gid})" stroke="${cDark}" stroke-width="2.8"/>
+            ${cuteFace(46, 48)}
+          `;
+          break;
+        case "dolphin":
+          bodySvg = `
+            <path d="M 16 54 Q 26 42 32 52 Q 24 62 16 54 Z" fill="${cDark}"/>
+            <path d="M 46 32 Q 50 18 58 32 Z" fill="${cMain}" stroke="${cDark}" stroke-width="2.2"/>
+            <path d="M 25 54 C 30 30, 72 30, 82 52 C 86 55, 86 59, 78 60 C 64 66, 36 66, 25 54 Z" fill="url(#${gid})" stroke="${cDark}" stroke-width="2.8"/>
+            ${cuteFace(62, 47)}
+          `;
+          break;
+        case "shark":
+          bodySvg = `
+            <polygon points="12,52 28,36 24,52 28,68" fill="${cMain}" stroke="${cDark}" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="44,32 52,15 62,33" fill="${cMain}" stroke="${cDark}" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M 22 52 C 32 28, 76 30, 84 52 C 74 68, 34 68, 22 52 Z" fill="url(#${gid})" stroke="${cDark}" stroke-width="2.8"/>
+            <path d="M 58 56 L 63 61 L 68 56 L 73 61 L 78 56" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+            ${cuteFace(63, 45, false)}
+          `;
+          break;
+        case "whale":
+          bodySvg = `
+            <path d="M 46 26 Q 42 15 36 18 M 50 26 Q 54 15 60 18" fill="none" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M 14 50 Q 24 38 28 50 Q 22 62 14 50 Z" fill="${cDark}"/>
+            <rect x="24" y="30" width="58" height="42" rx="21" fill="url(#${gid})" stroke="${cDark}" stroke-width="2.8"/>
+            <path d="M 32 58 Q 55 68 78 56 L 74 68 Q 50 75 32 58 Z" fill="#f8fafc" opacity="0.9"/>
+            ${cuteFace(62, 46)}
+          `;
+          break;
+        case "crab":
+          bodySvg = `
+            <circle cx="24" cy="36" r="8" fill="${cAccent}" stroke="${cDark}" stroke-width="2.2"/>
+            <circle cx="76" cy="36" r="8" fill="${cAccent}" stroke="${cDark}" stroke-width="2.2"/>
+            <path d="M 22 62 L 14 72 M 28 65 L 22 76 M 78 62 L 86 72 M 72 65 L 78 76" stroke="${cDark}" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="50" cy="54" rx="27" ry="18" fill="url(#${gid})" stroke="${cDark}" stroke-width="2.8"/>
+            ${cuteFace(46, 51)}
+          `;
+          break;
+        case "jelly":
+          bodySvg = `
+            <path d="M 34 58 Q 30 74 36 82 M 46 58 Q 44 76 48 84 M 58 58 Q 60 76 56 84 M 68 58 Q 72 74 66 82" fill="none" stroke="${cLight}" stroke-width="3" stroke-linecap="round"/>
+            <path d="M 26 56 C 26 24, 74 24, 74 56 Z" fill="url(#${gid})" stroke="${cDark}" stroke-width="2.8"/>
+            ${cuteFace(46, 45)}
+          `;
+          break;
+        case "shell":
+        case "star":
+          bodySvg = `
+            <polygon points="50,20 59,40 81,43 65,58 69,80 50,69 31,80 35,58 19,43 41,40" fill="url(#${gid})" stroke="${cDark}" stroke-width="2.8" stroke-linejoin="round"/>
+            ${cuteFace(46, 50)}
+          `;
+          break;
+        case "seadragon":
+          bodySvg = `
+            <path d="M 24 72 C 14 56, 26 36, 44 38 C 56 24, 76 28, 78 46 C 80 62, 62 64, 52 56 C 46 68, 36 82, 24 72 Z" fill="url(#${gid})" stroke="${cDark}" stroke-width="2.8"/>
+            <polygon points="44,28 50,16 56,28" fill="${cAccent}" stroke="${cDark}" stroke-width="2"/>
+            ${cuteFace(62, 43)}
+          `;
+          break;
+        case "egg":
+          bodySvg = `
+            <path d="M 50 22 C 68 22, 76 46, 74 64 C 72 78, 28 78, 26 64 C 24 46, 32 22, 50 22 Z" fill="url(#${gid})" stroke="${cDark}" stroke-width="2.8"/>
+            <path d="M 30 50 L 42 44 L 50 52 L 60 44 L 70 50" fill="none" stroke="${cDark}" stroke-width="2.4" stroke-linejoin="round"/>
+            ${cuteFace(46, 58)}
+          `;
+          break;
+        case "babydino":
+        case "raptor":
+          bodySvg = `
+            <polygon points="16,64 32,54 30,68" fill="${cMain}" stroke="${cDark}" stroke-width="2.4" stroke-linejoin="round"/>
+            <polygon points="38,34 43,24 48,33" fill="${cAccent}" stroke="${cDark}" stroke-width="2"/>
+            <polygon points="32,46 37,37 42,45" fill="${cAccent}" stroke="${cDark}" stroke-width="2"/>
+            <rect x="38" y="68" width="8" height="12" rx="4" fill="${cDark}"/>
+            <rect x="56" y="68" width="8" height="12" rx="4" fill="${cDark}"/>
+            <path d="M 30 62 C 28 42, 44 26, 62 28 C 76 30, 80 44, 72 54 C 70 66, 44 74, 30 62 Z" fill="url(#${gid})" stroke="${cDark}" stroke-width="2.8"/>
+            ${cuteFace(61, 41)}
+          `;
+          break;
+        case "tricera":
+          bodySvg = `
+            <rect x="30" y="66" width="9" height="12" rx="4" fill="${cDark}"/>
+            <rect x="54" y="66" width="9" height="12" rx="4" fill="${cDark}"/>
+            <ellipse cx="46" cy="56" rx="24" ry="16" fill="url(#${gid})" stroke="${cDark}" stroke-width="2.8"/>
+            <ellipse cx="60" cy="44" rx="12" ry="16" fill="${cAccent}" stroke="${cDark}" stroke-width="2.4"/>
+            <circle cx="68" cy="48" r="14" fill="url(#${gid})" stroke="${cDark}" stroke-width="2.6"/>
+            <polygon points="78,42 90,36 80,48" fill="#fef9c3" stroke="${cDark}" stroke-width="2"/>
+            <polygon points="81,52 91,50 81,57" fill="#fef9c3" stroke="${cDark}" stroke-width="2"/>
+            ${cuteFace(66, 46)}
+          `;
+          break;
+        case "stego":
+        case "ankylo":
+          bodySvg = `
+            <polygon points="32,40 38,26 44,38" fill="${cAccent}" stroke="${cDark}" stroke-width="2"/>
+            <polygon points="44,37 50,23 56,37" fill="${cAccent}" stroke="${cDark}" stroke-width="2"/>
+            <polygon points="56,40 62,27 67,41" fill="${cAccent}" stroke="${cDark}" stroke-width="2"/>
+            <rect x="32" y="66" width="9" height="12" rx="4" fill="${cDark}"/>
+            <rect x="56" y="66" width="9" height="12" rx="4" fill="${cDark}"/>
+            <path d="M 24 62 C 26 36, 70 36, 74 60 L 82 56 C 84 64, 76 68, 68 68 L 28 68 Z" fill="url(#${gid})" stroke="${cDark}" stroke-width="2.8"/>
+            ${cuteFace(66, 54)}
+          `;
+          break;
+        case "brachio":
+          bodySvg = `
+            <rect x="30" y="68" width="9" height="12" rx="4" fill="${cDark}"/>
+            <rect x="50" y="68" width="9" height="12" rx="4" fill="${cDark}"/>
+            <path d="M 22 66 C 24 48, 48 48, 54 54 L 56 26 C 56 18, 74 18, 74 28 C 74 36, 66 36, 65 40 L 64 68 L 24 68 Z" fill="url(#${gid})" stroke="${cDark}" stroke-width="2.8"/>
+            ${cuteFace(61, 26)}
+          `;
+          break;
+        case "ptero":
+          bodySvg = `
+            <polygon points="46,46 14,28 32,56" fill="${cAccent}" stroke="${cDark}" stroke-width="2.4" stroke-linejoin="round"/>
+            <polygon points="54,46 86,28 68,56" fill="${cAccent}" stroke="${cDark}" stroke-width="2.4" stroke-linejoin="round"/>
+            <ellipse cx="50" cy="54" rx="14" ry="18" fill="url(#${gid})" stroke="${cDark}" stroke-width="2.8"/>
+            <polygon points="58,48 84,52 58,56" fill="#fbbf24" stroke="${cDark}" stroke-width="2"/>
+            ${cuteFace(46, 46)}
+          `;
+          break;
+        case "rex":
+        case "dragonking":
+        default:
+          bodySvg = `
+            <polygon points="14,62 32,48 28,68" fill="${cMain}" stroke="${cDark}" stroke-width="2.5" stroke-linejoin="round"/>
+            ${creature.body === "dragonking" ? `<polygon points="36,42 18,22 44,32" fill="${cAccent}" stroke="${cDark}" stroke-width="2.2"/>` : ""}
+            <rect x="36" y="68" width="10" height="13" rx="4" fill="${cDark}"/>
+            <rect x="54" y="68" width="10" height="13" rx="4" fill="${cDark}"/>
+            <path d="M 28 62 C 26 42, 42 22, 64 24 C 80 26, 84 40, 74 50 C 74 64, 46 74, 28 62 Z" fill="url(#${gid})" stroke="${cDark}" stroke-width="2.8"/>
+            <path d="M 62 47 L 66 51 L 70 47 L 74 51" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+            ${cuteFace(62, 36, false)}
+          `;
+          break;
+      }
+
+      return `
+        <svg viewBox="0 0 100 96" class="cartoon-svg ${flip ? "enemy-flip" : ""}">
+          <defs>
+            <linearGradient id="${gid}" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="${cLight}"/>
+              <stop offset="55%" stop-color="${cMain}"/>
+              <stop offset="100%" stop-color="${cDark}"/>
+            </linearGradient>
+          </defs>
+          ${auraSvg}
+          ${bodySvg}
+          ${crownSvg}
+        </svg>
+      `;
+    }
+
+    // 出招噴火 / 高壓水柱動態 SVG 特效
+    function triggerAttackFX(cat, isCrit) {
+      const fx = document.getElementById("fxOverlay");
+      if (!fx) return;
+      if (cat === "dino") {
+        fx.innerHTML = `
+          <svg width="170" height="90" viewBox="0 0 170 90" class="beam-shot">
+            <defs>
+              <radialGradient id="fireGrad">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="55%" stop-color="#f97316"/>
+                <stop offset="100%" stop-color="#dc2626"/>
+              </radialGradient>
+            </defs>
+            <path d="M 10 45 Q 60 15 120 45 Q 60 75 10 45 Z" fill="url(#fireGrad)" opacity="0.9"/>
+            <circle cx="122" cy="45" r="${isCrit ? 26 : 19}" fill="url(#fireGrad)"/>
+            <text x="122" y="50" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">${isCrit ? "🔥CRIT!" : "🔥HIT!"}</text>
+          </svg>
+        `;
+      } else {
+        fx.innerHTML = `
+          <svg width="170" height="90" viewBox="0 0 170 90" class="beam-shot">
+            <defs>
+              <linearGradient id="waterGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#e0f2fe"/>
+                <stop offset="50%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#1d4ed8"/>
+              </linearGradient>
+            </defs>
+            <rect x="8" y="34" width="110" height="22" rx="11" fill="url(#waterGrad)" opacity="0.92"/>
+            <circle cx="122" cy="45" r="${isCrit ? 26 : 19}" fill="#38bdf8" stroke="#ffffff" stroke-width="3"/>
+            <text x="122" y="50" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">${isCrit ? "🌊CRIT!" : "💧HIT!"}</text>
+          </svg>
+        `;
+      }
+      setTimeout(() => { fx.innerHTML = ""; }, 580);
+    }
+
     const STORAGE_KEY = "math_battle_dex_v21";
     let memoryStore = null;
 
-    // 預設冇舊帳號，直接由玩家自行建立
-    let db = {
-      accounts: []
-    };
-
+    let db = { accounts: [] };
     let currentAccId = null;
     let pendingLoginAccId = null;
     let pendingDelAccId = null;
@@ -755,9 +1125,16 @@
     let dexRarityFilter = "all";
     let currentQ = null;
     let streak = 0;
-    let enemyMaxHp = 100;
-    let enemyHp = 100;
+
+    let stageId = 1;
+    let wave = 1;
+    let allyMaxHp = 100;
+    let allyHp = 100;
+    let enemyMaxHp = 80;
+    let enemyHp = 80;
     let lockedChoice = false;
+    let timerId = null;
+    let timeLeft = 15;
     let audioCtx = null;
 
     function loadDB() {
@@ -767,6 +1144,9 @@
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.accounts)) {
             db = parsed;
+            db.accounts.forEach(a => {
+              if (!a.clearedStage) a.clearedStage = 0;
+            });
             return;
           }
         }
@@ -787,6 +1167,10 @@
 
     function getCreature(id) {
       return CREATURES.find(c => c.id === id) || CREATURES[0];
+    }
+
+    function getStage() {
+      return STAGES.find(s => s.id === stageId) || STAGES[0];
     }
 
     function xpNeed(lv) {
@@ -834,7 +1218,6 @@
     function renderAmbientTheme(cat) {
       document.body.classList.remove("theme-ocean", "theme-dino");
       document.body.classList.add(cat === "dino" ? "theme-dino" : "theme-ocean");
-
       const arena = document.getElementById("battleArena");
       arena.classList.remove("arena-ocean", "arena-dino");
       arena.classList.add(cat === "dino" ? "arena-dino" : "arena-ocean");
@@ -855,6 +1238,7 @@
     }
 
     function renderLoginScreen() {
+      stopTimer();
       currentAccId = null;
       streak = 0;
       document.getElementById("gameScreen").style.display = "none";
@@ -863,7 +1247,6 @@
 
       const box = document.getElementById("accountList");
       box.innerHTML = "";
-
       if (db.accounts.length === 0) {
         box.innerHTML = `<div class="empty-acc-box">目前未有帳號，撳下面「建立新帳號」開始建立專屬檔案！</div>`;
         return;
@@ -874,7 +1257,7 @@
         const row = document.createElement("div");
         row.className = "account-row";
         row.innerHTML = `
-          <div class="acc-avatar">${pet.emoji}</div>
+          <div class="acc-avatar">${renderCartoonSVG(pet, false)}</div>
           <div class="acc-main">
             <div class="acc-name">${esc(acc.name)}</div>
             <div class="acc-meta">
@@ -955,7 +1338,6 @@
       return Array.from(set).slice(0, 6).sort(() => Math.random() - 0.5);
     }
 
-    // 13 個獨立級別題目生成器（每級 200+ 題變化）
     function generateQuestion(grade) {
       switch (grade) {
         case "k3": {
@@ -1090,7 +1472,7 @@
             return { topic: "中三・平方差公式", text: `(${a} + ${b})(${a} - ${b}) = ?`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `a² - b² = ${a}² - ${b}² = ${ans}`, xp: 32, coins: 17 };
           } else if (mode === 2) {
             const h = rand(4, 12), r = rand(3, 9), ans = (r * r * h) / 3;
-            return { topic: "中三・角錐體體積 (π=3)", text: `底面積 ${r*r}、高 ${h} 錐體體積？`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `體積 = 底面積 × 高 ÷ 3 = ${ans}`, xp: 32, coins: 17 };
+            return { topic: "中三・角錐體體積", text: `底面積 ${r*r}、高 ${h} 錐體體積？`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `體積 = 底面積 × 高 ÷ 3 = ${ans}`, xp: 32, coins: 17 };
           } else {
             const x = rand(2, 9), ans = x * x;
             return { topic: "中三・二次數值", text: `若 x = ${x}，求 x²`, ans: String(ans), choices: pickSixChoices(ans, "num"), hint: `${x} × ${x} = ${ans}`, xp: 32, coins: 17 };
@@ -1152,11 +1534,45 @@
       }
     }
 
+    function setupStageBattle(resetAlly = true) {
+      const acc = getAcc();
+      const stg = getStage();
+      const isBoss = wave === 5;
+
+      if (resetAlly) {
+        allyMaxHp = 100 + (acc ? acc.level * 12 : 0);
+        allyHp = allyMaxHp;
+      }
+
+      const baseEnemyHp = 70 + stg.id * 25 + wave * 15;
+      enemyMaxHp = isBoss ? Math.round(baseEnemyHp * 1.8) : baseEnemyHp;
+      enemyHp = enemyMaxHp;
+
+      const enemyCreature = getCreature(isBoss ? stg.bossCreatureId : stg.mobCreatureId);
+      const boxEl = document.getElementById("enemyBox");
+      const svgHolder = document.getElementById("enemySvgBox");
+      svgHolder.innerHTML = renderCartoonSVG(enemyCreature, true);
+      svgHolder.classList.toggle("boss-scale", isBoss);
+      boxEl.classList.toggle("boss-box", isBoss);
+
+      document.getElementById("enemyLabel").textContent = isBoss ? `👑 BOSS：${stg.bossName}` : `第 ${wave} 波・${enemyCreature.name}`;
+      updateHpBars();
+    }
+
+    function updateHpBars() {
+      document.getElementById("allyHpText").textContent = `HP ${Math.max(0, allyHp)}/${allyMaxHp}`;
+      document.getElementById("enemyHpText").textContent = `HP ${Math.max(0, enemyHp)}/${enemyMaxHp}`;
+      document.getElementById("allyHp").style.width = `${Math.max(0, (allyHp / allyMaxHp) * 100)}%`;
+      document.getElementById("enemyHp").style.width = `${Math.max(0, (enemyHp / enemyMaxHp) * 100)}%`;
+    }
+
     function syncHUD() {
       const acc = getAcc();
       if (!acc) return;
       const pet = getCreature(acc.petId);
+      const stg = getStage();
       const need = xpNeed(acc.level);
+      const isBoss = wave === 5;
 
       document.getElementById("hudUser").textContent = `👤 ${acc.name}`;
       document.getElementById("hudClass").textContent = `🏫 ${acc.schoolClass}`;
@@ -1169,8 +1585,14 @@
       document.getElementById("dexProg").textContent = `${acc.unlockedIds.length}/${CREATURES.length}`;
       document.getElementById("soundBtn").textContent = acc.sound ? "🔊" : "🔇";
 
+      const bar = document.getElementById("stageBar");
+      bar.classList.toggle("boss-alert", isBoss);
+      document.getElementById("stageInfoText").textContent = isBoss
+        ? `👑 第 ${stg.id} 關・${stg.name} — 守關 Boss 戰！`
+        : `🗺️ 第 ${stg.id} 關・${stg.name} (Wave ${wave}/5)`;
+
       document.getElementById("allyLabel").textContent = `出戰：${pet.name}`;
-      document.getElementById("allyEmoji").textContent = pet.emoji;
+      document.getElementById("allySvgBox").innerHTML = renderCartoonSVG(pet, false);
       document.getElementById("streakBadge").textContent = `🔥 連對：${streak}`;
 
       const banner = document.getElementById("levelUpBanner");
@@ -1186,15 +1608,27 @@
       renderAmbientTheme(pet.cat);
     }
 
-    function spawnEnemy() {
-      const acc = getAcc();
-      enemyMaxHp = 80 + acc.level * 15;
-      enemyHp = enemyMaxHp;
-      const eIcon = ENEMIES[acc.level % ENEMIES.length];
-      document.getElementById("enemyEmoji").textContent = eIcon;
-      document.getElementById("enemyLabel").textContent = `Lv.${acc.level} 挑戰獸`;
-      document.getElementById("enemyHp").style.width = "100%";
-      document.getElementById("allyHp").style.width = "100%";
+    function stopTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      timeLeft = 15;
+      document.getElementById("timerFill").style.width = "100%";
+      timerId = setInterval(() => {
+        if (lockedChoice) return;
+        timeLeft -= 0.2;
+        const pct = Math.max(0, (timeLeft / 15) * 100);
+        document.getElementById("timerFill").style.width = `${pct}%`;
+        if (timeLeft <= 0) {
+          stopTimer();
+          onAnswerResult(false, null, true);
+        }
+      }, 200);
     }
 
     function loadQuestion() {
@@ -1215,34 +1649,45 @@
         btn.type = "button";
         btn.className = "btn opt-btn";
         btn.textContent = ch;
-        btn.onclick = () => onChoose(ch, btn);
+        btn.onclick = () => {
+          if (lockedChoice) return;
+          stopTimer();
+          onAnswerResult(ch === currentQ.ans, btn, false);
+        };
         grid.appendChild(btn);
       });
+
+      startTimer();
     }
 
-    function onChoose(val, btnEl) {
-      if (lockedChoice) return;
+    function onAnswerResult(isCorrect, btnEl, isTimeout) {
       lockedChoice = true;
       const acc = getAcc();
       const pet = getCreature(acc.petId);
+      const stg = getStage();
       const msg = document.getElementById("msgBox");
-      const allyEl = document.getElementById("allyEmoji");
-      const enemyEl = document.getElementById("enemyEmoji");
+      const allyEl = document.getElementById("allySvgBox");
+      const enemyEl = document.getElementById("enemySvgBox");
 
-      if (val === currentQ.ans) {
-        btnEl.classList.add("correct");
+      if (isCorrect) {
+        if (btnEl) btnEl.classList.add("correct");
         streak += 1;
-        acc.xp += currentQ.xp;
-        acc.coins += currentQ.coins;
+        const isCrit = timeLeft >= 10;
+        const dmg = isCrit ? Math.ceil(enemyMaxHp * 0.65) : Math.ceil(enemyMaxHp * 0.4);
+        const earnedXp = isCrit ? Math.round(currentQ.xp * 1.5) : currentQ.xp;
+        const earnedCoins = isCrit ? Math.round(currentQ.coins * 1.5) : currentQ.coins;
+
+        acc.xp += earnedXp;
+        acc.coins += earnedCoins;
 
         allyEl.classList.add("attack-right");
-        enemyHp = Math.max(0, enemyHp - Math.ceil(enemyMaxHp * 0.35));
-        document.getElementById("enemyHp").style.width = `${(enemyHp / enemyMaxHp) * 100}%`;
+        triggerAttackFX(pet.cat, isCrit);
+        enemyHp = Math.max(0, enemyHp - dmg);
         enemyEl.classList.add("hit-shake");
         setTimeout(() => {
           allyEl.classList.remove("attack-right");
           enemyEl.classList.remove("hit-shake");
-        }, 400);
+        }, 420);
 
         let leveledUp = false;
         while (acc.xp >= xpNeed(acc.level)) {
@@ -1259,49 +1704,147 @@
               newlyUnlocked.push(c);
             }
           });
-          spawnEnemy();
-        } else if (enemyHp === 0) {
-          acc.coins += 15;
-          spawnEnemy();
         }
 
+        const skillName = pet.cat === "dino" ? "烈焰龍息" : "高壓水柱";
+
+        if (enemyHp <= 0) {
+          if (wave < 5) {
+            wave += 1;
+            setupStageBattle(false);
+            saveDB();
+            syncHUD();
+            updateHpBars();
+            msg.style.background = "#dcfce7";
+            msg.style.color = "#166534";
+            msg.textContent = `${isCrit ? "⚡ 暴擊！" : "⚔️"} ${pet.name} 使出「${skillName}」擊倒敵人！進入第 ${wave} 波${wave === 5 ? "（守關 Boss！）" : ""}！`;
+            document.getElementById("battleLog").textContent = wave === 5 ? `⚠️ 守關 Boss「${stg.bossName}」登場！` : `準備迎戰第 ${wave} 波！`;
+            beep(leveledUp ? "lv" : "ok");
+            setTimeout(loadQuestion, 900);
+          } else {
+            acc.coins += stg.rewardCoins;
+            acc.xp += stg.rewardXp;
+            while (acc.xp >= xpNeed(acc.level)) {
+              acc.xp -= xpNeed(acc.level);
+              acc.level += 1;
+              leveledUp = true;
+            }
+            if (leveledUp) {
+              CREATURES.forEach(c => {
+                if (c.lv <= acc.level && !acc.unlockedIds.includes(c.id)) {
+                  acc.unlockedIds.push(c.id);
+                  newlyUnlocked.push(c);
+                }
+              });
+            }
+            if (stg.id > acc.clearedStage) acc.clearedStage = stg.id;
+            const nextStageId = Math.min(STAGES.length, stg.id + 1);
+            const bossCreature = getCreature(stg.bossCreatureId);
+            stageId = nextStageId;
+            wave = 1;
+            setupStageBattle(true);
+            saveDB();
+            syncHUD();
+            updateHpBars();
+            beep("lv");
+            openEggDisplay(
+              `👑 擊敗 ${stg.bossName}！通關獎勵！`,
+              `成功通過第 ${stg.id} 關「${stg.name}」，獲得 +${stg.rewardCoins} 🪙 同 +${stg.rewardXp} XP！`,
+              bossCreature,
+              newlyUnlocked.length > 0 ? `同時升級解鎖：${newlyUnlocked.map(x => x.name).join("、")}` : `已解鎖第 ${nextStageId} 關「${getStage().name}」！`,
+              false
+            );
+          }
+          return;
+        }
+
+        updateHpBars();
         saveDB();
         syncHUD();
-
+        beep(leveledUp ? "lv" : "ok");
         msg.style.background = "#dcfce7";
         msg.style.color = "#166534";
-        msg.textContent = `⚔️ ${pet.name} 攻擊成功！+${currentQ.xp} XP・+${currentQ.coins} 🪙`;
-        document.getElementById("battleLog").textContent = `${pet.name} 使出必殺技擊中對手！`;
-
-        if (newlyUnlocked.length > 0) {
-          beep("lv");
-          const first = newlyUnlocked[0];
-          openEggDisplay("🎉 升級解鎖新夥伴！", `升到 Lv.${acc.level} 啦！解鎖咗 ${newlyUnlocked.length} 隻新生物：`, first, newlyUnlocked.map(x => x.name).join("、"), false);
-        } else {
-          beep(leveledUp ? "lv" : "ok");
-          setTimeout(loadQuestion, 750);
-        }
+        msg.textContent = `${isCrit ? "⚡ 暴擊！" : "⚔️"} ${pet.name} 發射「${skillName}」扣對手 ${dmg} HP！+${earnedXp} XP・+${earnedCoins} 🪙`;
+        document.getElementById("battleLog").textContent = `${pet.name} 使出${skillName}命中目標！`;
+        setTimeout(loadQuestion, 750);
       } else {
-        btnEl.classList.add("wrong");
+        if (btnEl) btnEl.classList.add("wrong");
         streak = 0;
         document.querySelectorAll(".opt-btn").forEach(b => {
           if (b.textContent === currentQ.ans) b.classList.add("correct");
         });
+
+        const recoil = wave === 5 ? 30 : 20;
+        allyHp = Math.max(0, allyHp - recoil);
+        allyEl.classList.add("hit-shake");
+        setTimeout(() => allyEl.classList.remove("hit-shake"), 350);
+
+        if (allyHp <= 0) {
+          allyHp = allyMaxHp;
+          wave = 1;
+          setupStageBattle(true);
+          updateHpBars();
+          syncHUD();
+          beep("err");
+          msg.style.background = "#fee2e2";
+          msg.style.color = "#991b1b";
+          msg.textContent = `💥 夥伴體力耗盡，已回滿 HP！答案係 ${currentQ.ans}（${currentQ.hint}）`;
+          document.getElementById("battleLog").textContent = "重整旗鼓，由第 1 波再挑戰！";
+          setTimeout(loadQuestion, 1900);
+          return;
+        }
+
+        updateHpBars();
         syncHUD();
         beep("err");
         msg.style.background = "#fee2e2";
         msg.style.color = "#991b1b";
-        msg.textContent = `💡 答案：${currentQ.ans}（${currentQ.hint}）｜不扣分，繼續挑戰！`;
-        document.getElementById("battleLog").textContent = "唔緊要，睇清楚提示再出招！";
+        msg.textContent = `${isTimeout ? "⏰ 時間到！" : "❌"} 答案：${currentQ.ans}（${currentQ.hint}）｜夥伴受損 -${recoil} HP`;
+        document.getElementById("battleLog").textContent = "唔扣分，睇清楚提示再出招！";
         setTimeout(loadQuestion, 1850);
       }
+    }
+
+    function openStageMap() {
+      const acc = getAcc();
+      if (!acc) return;
+      const grid = document.getElementById("stageGrid");
+      grid.innerHTML = "";
+      STAGES.forEach(s => {
+        const unlocked = s.id <= acc.clearedStage + 1;
+        const bossC = getCreature(s.bossCreatureId);
+        const div = document.createElement("div");
+        div.className = `stage-item ${unlocked ? "" : "locked"} ${s.id === stageId ? "current" : ""}`;
+        div.innerHTML = `
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div style="width:46px; height:42px; flex-shrink:0;">${renderCartoonSVG(bossC, true)}</div>
+            <div>
+              <div style="font-weight:900; font-size:0.88rem;">第 ${s.id} 關・${s.name}</div>
+              <div style="font-size:0.74rem; color:#475569;">👑 Boss：${s.bossName}</div>
+              <div style="font-size:0.72rem; color:#b45309; font-weight:800; margin-top:2px;">${unlocked ? `獎勵 +${s.rewardCoins}🪙` : `🔒 需通關第 ${s.id - 1} 關`}</div>
+            </div>
+          </div>
+        `;
+        if (unlocked) {
+          div.onclick = () => {
+            stageId = s.id;
+            wave = 1;
+            setupStageBattle(true);
+            syncHUD();
+            document.getElementById("stageModal").classList.remove("show");
+            loadQuestion();
+          };
+        }
+        grid.appendChild(div);
+      });
+      document.getElementById("stageModal").classList.add("show");
     }
 
     function hatchMysteryEgg() {
       const acc = getAcc();
       if (!acc) return;
       if (acc.coins < 50) {
-        openEggDisplay("🪙 金幣未夠", "每次孵化需要 50 金幣，繼續答題賺金幣啦！", { emoji: "🥚", name: "金幣不足", rar: "common" }, `目前擁有 ${acc.coins} 金幣`, false);
+        openEggDisplay("🪙 金幣未夠", "每次孵化需要 50 金幣，繼續答題賺金幣啦！", { id: "d01", body: "egg", hue: 45, name: "金幣不足", rar: "common" }, `目前擁有 ${acc.coins} 金幣`, false);
         return;
       }
       acc.coins -= 50;
@@ -1334,7 +1877,7 @@
       const rInfo = RARITY_INFO[creature.rar];
       document.getElementById("eggTitle").textContent = title;
       document.getElementById("eggSub").textContent = sub;
-      document.getElementById("eggResultIcon").textContent = creature.emoji;
+      document.getElementById("eggResultSvg").innerHTML = renderCartoonSVG(creature, false);
       document.getElementById("eggResultName").textContent = creature.name;
       document.getElementById("eggResultRarity").innerHTML = `<span class="r-badge ${rInfo.badge}">${rInfo.label}</span>`;
       document.getElementById("eggResultDesc").textContent = extraDesc;
@@ -1359,7 +1902,7 @@
         div.className = `dex-card ${rInfo.cls} ${unlocked ? "" : "locked"}`;
         div.innerHTML = `
           ${equipped ? '<span class="active-tag">出戰中</span>' : ""}
-          <div class="dex-icon">${c.emoji}</div>
+          <div class="dex-svg-box">${renderCartoonSVG(c, false)}</div>
           <div class="dex-title">${unlocked ? c.name : "？？？"}</div>
           <div style="margin-top:2px;"><span class="r-badge ${rInfo.badge}">${rInfo.label}</span></div>
           <div class="dex-hint">${unlocked ? "點擊出戰" : `Lv.${c.lv} 或抽蛋`}</div>
@@ -1390,10 +1933,12 @@
         currentAccId = target.id;
         pendingLoginAccId = null;
         streak = 0;
+        stageId = Math.min(STAGES.length, (target.clearedStage || 0) + 1);
+        wave = 1;
         document.getElementById("pwdModal").classList.remove("show");
         document.getElementById("loginScreen").style.display = "none";
         document.getElementById("gameScreen").style.display = "flex";
-        spawnEnemy();
+        setupStageBattle(true);
         syncHUD();
         loadQuestion();
       } else {
@@ -1458,6 +2003,7 @@
         coins: 60,
         petId: "o04",
         unlockedIds: ["o01", "o02", "o03", "o04", "d01", "d02"],
+        clearedStage: 0,
         sound: true
       };
       db.accounts.push(newAcc);
@@ -1466,16 +2012,16 @@
 
       currentAccId = newAcc.id;
       streak = 0;
+      stageId = 1;
+      wave = 1;
       document.getElementById("loginScreen").style.display = "none";
       document.getElementById("gameScreen").style.display = "flex";
-      spawnEnemy();
+      setupStageBattle(true);
       syncHUD();
       loadQuestion();
     };
 
-    document.getElementById("logoutBtn").onclick = () => {
-      renderLoginScreen();
-    };
+    document.getElementById("logoutBtn").onclick = () => renderLoginScreen();
 
     document.getElementById("soundBtn").onclick = () => {
       const acc = getAcc();
@@ -1508,14 +2054,14 @@
       }
     };
 
+    document.getElementById("openStageMapBtn").onclick = () => openStageMap();
+    document.getElementById("closeStageBtn").onclick = () => document.getElementById("stageModal").classList.remove("show");
+
     document.getElementById("openDexBtn").onclick = () => {
       renderDex();
       document.getElementById("dexModal").classList.add("show");
     };
-
-    document.getElementById("closeDexBtn").onclick = () => {
-      document.getElementById("dexModal").classList.remove("show");
-    };
+    document.getElementById("closeDexBtn").onclick = () => document.getElementById("dexModal").classList.remove("show");
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.onclick = () => {
@@ -1535,19 +2081,13 @@
       };
     });
 
-    document.getElementById("openEggBtn").onclick = () => {
-      hatchMysteryEgg();
-    };
-
-    document.getElementById("hatchAgainBtn").onclick = () => {
-      hatchMysteryEgg();
-    };
-
+    document.getElementById("openEggBtn").onclick = () => hatchMysteryEgg();
+    document.getElementById("hatchAgainBtn").onclick = () => hatchMysteryEgg();
     document.getElementById("closeEggBtn").onclick = () => {
       document.getElementById("eggModal").classList.remove("show");
       if (!lockedChoice) return;
       const msgText = document.getElementById("msgBox").textContent;
-      if (msgText.includes("攻擊成功")) {
+      if (msgText.includes("擊倒敵人") || msgText.includes("扣對手")) {
         loadQuestion();
       }
     };
